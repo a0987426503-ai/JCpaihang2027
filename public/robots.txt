@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /search/
+Disallow: /404.html
+
+Sitemap: https://jichangpaihang2027.blog/sitemap-index.xml

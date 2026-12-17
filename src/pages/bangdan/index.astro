@@ -1,0 +1,313 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { AFFILIATE_DISCLOSURE, getRankedBrands, SITE_URL } from '../../lib/data';
+
+const brands = getRankedBrands();
+
+const itemListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: '2027 机场排行2027 完整20家品牌总榜',
+  itemListOrder: 'https://schema.org/ItemListOrderAscending',
+  numberOfItems: brands.length,
+  itemListElement: brands.map((b) => ({
+    '@type': 'ListItem',
+    position: b.rank,
+    name: `${b.name}（${b.lineType}）`,
+    url: `${SITE_URL}/brands/${b.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="2027 机场排行榜 | 20家现役核心品牌持久化总榜"
+  description="完整查看机场排行2027 20家核心机场品牌顺位：第1名环球梯、第2名大佬云、第3名云界线、第7名闪跃、第8名极连云、第9名光速云固定排序，支持按协议、优惠码与付费周期即时筛选。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场排行榜', url: '/bangdan/' },
+  ]}
+  schemas={[itemListSchema]}
+>
+  <header class="jph-page-head">
+    <span class="jph-badge jph-badge-garnet">统一持久化排行榜数据源</span>
+    <h1>2027 中文机场推荐排行榜（20 家全榜）</h1>
+    <div class="answer-first-box">
+      <p>
+        <strong>核心结论：</strong>本总榜直接读取全站唯一的持久化排序配置。第 1 名<strong>环球梯</strong>、第 2 名<strong>大佬云</strong>、第 3 名<strong>云界线</strong>、第 7 名<strong>闪跃</strong>、第 8 名<strong>极连云</strong>与第 9 名<strong>光速云</strong>保持永久固定位次；第 4–6 名在榴莲云、神行加速、闪电鼠之间一次随机锁定；第 10–20 名对剩余 11 家一次随机锁定。商业排序与真实测速报告严格区分呈现。
+      </p>
+    </div>
+  </header>
+
+  <!-- Interactive Filters -->
+  <section class="jph-card-warm jph-filter-bar" aria-label="排行榜多条件筛选">
+    <div class="jph-filter-controls">
+      <label class="jph-filter-field">
+        <span>协议筛选</span>
+        <select id="f-protocol">
+          <option value="all">全部协议 (VLESS / Trojan)</option>
+          <option value="Trojan">支持 Trojan 兼容</option>
+          <option value="VLESS">支持 VLESS</option>
+        </select>
+      </label>
+
+      <label class="jph-filter-field">
+        <span>付费形态</span>
+        <select id="f-cycle">
+          <option value="all">全部周期模式</option>
+          <option value="monthly">提供月付方案</option>
+          <option value="annual">提供年付方案</option>
+          <option value="onetime">提供一次性不限时包</option>
+        </select>
+      </label>
+
+      <label class="jph-filter-field">
+        <span>公开优惠码</span>
+        <select id="f-coupon">
+          <option value="all">全部品牌</option>
+          <option value="yes">仅看带公开优惠码</option>
+        </select>
+      </label>
+
+      <button type="button" id="f-reset" class="jph-btn jph-btn-outline">重置筛选</button>
+    </div>
+    <p id="f-count" class="jph-filter-count jph-mono">当前展示：{brands.length} / {brands.length} 家现役核心品牌</p>
+  </section>
+
+  <!-- Ranked Cards List -->
+  <section class="jph-rank-list" id="jph-rank-list" aria-label="20家机场详细排行卡片">
+    {brands.map((b) => {
+      const hasMonthly = b.plans.some((p) => p.cycle === 'monthly');
+      const hasAnnual = b.plans.some((p) => p.cycle === 'annual' || p.cycle === 'custom');
+      const hasOnetime = b.plans.some((p) => p.cycle === 'onetime');
+      return (
+        <article
+          class:list={['jph-card jph-rank-item', { 'is-rank-1': b.rank === 1 }]}
+          data-protocols={b.protocols.join(',')}
+          data-monthly={hasMonthly ? '1' : '0'}
+          data-annual={hasAnnual ? '1' : '0'}
+          data-onetime={hasOnetime ? '1' : '0'}
+          data-coupon={b.couponCode ? '1' : '0'}
+        >
+          <div class="jph-rank-main">
+            <div class="jph-rank-num-box">
+              <span class:list={['jph-rank-big jph-mono', { 'is-gold': b.rank <= 3 }]}>
+                #{String(b.rank).padStart(2, '0')}
+              </span>
+              <span class="jph-lock-note">{b.lockLabel}</span>
+            </div>
+
+            <div class="jph-rank-body">
+              <div class="jph-rank-title-row">
+                <h2>
+                  <a href={`/brands/${b.slug}/`}>{b.name}</a>
+                </h2>
+                <span class="jph-badge jph-badge-teal">{b.lineType}</span>
+                <span class="jph-badge jph-badge-neutral jph-mono">{b.protocols.join(' + ')}</span>
+                {b.couponCode && (
+                  <span class="jph-badge jph-badge-brass jph-mono">优惠码: {b.couponCode}</span>
+                )}
+              </div>
+              <p class="jph-rank-sum">{b.summary}</p>
+              <div class="jph-rank-specs">
+                <span>
+                  月付门槛：<strong class="jph-mono">{b.minMonthlyPlan ? `¥${b.minMonthlyPlan.priceCny}/${b.minMonthlyPlan.trafficGb}GB` : '无独立月付'}</strong>
+                </span>
+                <span>
+                  年付门槛：<strong class="jph-mono">{b.minAnnualPlan ? `¥${b.minAnnualPlan.priceCny}/${b.minAnnualPlan.trafficGb}GB` : '月付/买断为主'}</strong>
+                </span>
+                <span>
+                  最优单GB：<strong class="jph-mono">¥{b.cheapestUnitCostPlan.unitCostCnyPerGb}/GB</strong>
+                </span>
+                <span>
+                  {b.rank === 1 ? '现售SSOT：' : '2026-12归档：'}<strong class="jph-mono">{b.plans.length} 档</strong>
+                </span>
+              </div>
+            </div>
+
+            <div class="jph-rank-cta">
+              <a href={`/brands/${b.slug}/`} class="jph-btn jph-btn-outline">档案与10条FAQ</a>
+              <a
+                href={b.affiliateUrl}
+                target="_blank"
+                rel="nofollow sponsored noopener noreferrer"
+                class="jph-btn jph-btn-primary"
+              >
+                前往注册 ↗
+              </a>
+              <span class="jph-disclosure">{AFFILIATE_DISCLOSURE}</span>
+            </div>
+          </div>
+        </article>
+      );
+    })}
+  </section>
+</BaseLayout>
+
+<style>
+  .jph-page-head h1 {
+    font-size: clamp(1.5rem, 3vw, 2.15rem);
+    margin-top: 0.65rem;
+  }
+  .jph-filter-bar {
+    margin-block: 1.25rem;
+  }
+  .jph-filter-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: flex-end;
+  }
+  .jph-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--jph-ink-2);
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .jph-filter-field select {
+    min-height: 40px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--jph-border-strong);
+    border-radius: var(--jph-radius-sm);
+    background: var(--jph-surface);
+    color: var(--jph-ink);
+    font-size: 0.88rem;
+  }
+  .jph-filter-count {
+    margin: 0.75rem 0 0;
+    font-size: 0.82rem;
+    color: var(--jph-ink-muted);
+  }
+  .jph-rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .jph-rank-item.is-rank-1 {
+    border: 2px solid var(--jph-garnet);
+    background: linear-gradient(to right, #FFFDF9, #FFFFFF);
+  }
+  .jph-rank-main {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr) 210px;
+    gap: 1.2rem;
+    align-items: start;
+  }
+  .jph-rank-num-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .jph-rank-big {
+    display: inline-block;
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: var(--jph-ink);
+    background: var(--jph-canvas-alt);
+    padding: 0.35rem 0.7rem;
+    border-radius: var(--jph-radius-sm);
+    width: fit-content;
+  }
+  .jph-rank-big.is-gold {
+    background: var(--jph-ink);
+    color: #FCD34D;
+  }
+  .jph-lock-note {
+    font-size: 0.75rem;
+    color: var(--jph-ink-muted);
+    line-height: 1.35;
+  }
+  .jph-rank-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+  }
+  .jph-rank-title-row h2 {
+    margin: 0;
+    font-size: 1.3rem;
+  }
+  .jph-rank-title-row h2 a {
+    color: var(--jph-ink);
+  }
+  .jph-rank-title-row h2 a:hover {
+    color: var(--jph-garnet);
+  }
+  .jph-rank-sum {
+    font-size: 0.92rem;
+    color: var(--jph-ink-2);
+    margin: 0 0 0.75rem;
+  }
+  .jph-rank-specs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    font-size: 0.84rem;
+    color: var(--jph-ink-muted);
+    background: var(--jph-canvas);
+    padding: 0.55rem 0.8rem;
+    border-radius: var(--jph-radius-sm);
+  }
+  .jph-rank-specs strong {
+    color: var(--jph-ink);
+  }
+  .jph-rank-cta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  @media (max-width: 900px) {
+    .jph-rank-main {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.85rem;
+    }
+    .jph-rank-num-box {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const pSel = document.getElementById('f-protocol');
+    const cSel = document.getElementById('f-cycle');
+    const kSel = document.getElementById('f-coupon');
+    const resetBtn = document.getElementById('f-reset');
+    const countEl = document.getElementById('f-count');
+    const items = Array.from(document.querySelectorAll('#jph-rank-list .jph-rank-item'));
+    if (!pSel || !cSel || !kSel || !resetBtn || !countEl) return;
+
+    function applyFilter() {
+      const pVal = pSel.value;
+      const cVal = cSel.value;
+      const kVal = kSel.value;
+      let shown = 0;
+      for (const el of items) {
+        const protos = (el.getAttribute('data-protocols') || '').split(',');
+        const okProto = pVal === 'all' || protos.includes(pVal);
+        const okCycle = cVal === 'all' || el.getAttribute('data-' + cVal) === '1';
+        const okCoupon = kVal === 'all' || el.getAttribute('data-coupon') === '1';
+        const visible = okProto && okCycle && okCoupon;
+        el.hidden = !visible;
+        if (visible) shown++;
+      }
+      countEl.textContent = '当前展示：' + shown + ' / ' + items.length + ' 家现役核心品牌';
+    }
+
+    pSel.addEventListener('change', applyFilter);
+    cSel.addEventListener('change', applyFilter);
+    kSel.addEventListener('change', applyFilter);
+    resetBtn.addEventListener('click', function () {
+      pSel.value = 'all';
+      cSel.value = 'all';
+      kSel.value = 'all';
+      applyFilter();
+    });
+  })();
+</script>

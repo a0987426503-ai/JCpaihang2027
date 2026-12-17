@@ -1,0 +1,253 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getArticlesPlan, getPublishedArticles, getSiteMetrics } from '../../lib/data';
+
+const plan = getArticlesPlan();
+const published = getPublishedArticles();
+const publishedSlugSet = new Set(published.map((a) => a.slug));
+const metrics = getSiteMetrics();
+
+const batchSummary = [1, 2, 3, 4, 5, 6].map((num) => {
+  const items = plan.filter((p) => p.batchNumber === num);
+  return {
+    batchNumber: num,
+    batchId: items[0]?.batchId ?? '',
+    batchLabel: items[0]?.batchLabel ?? '',
+    count: items.length,
+    faqTarget: items.length * 10,
+  };
+});
+
+const clusterMap = new Map<string, { id: string; label: string; count: number }>();
+for (const item of plan) {
+  const existing = clusterMap.get(item.cluster);
+  if (existing) existing.count += 1;
+  else clusterMap.set(item.cluster, { id: item.cluster, label: item.clusterLabel, count: 1 });
+}
+const clusters = [...clusterMap.values()];
+---
+
+<BaseLayout
+  title="文章中心：200篇深度评测、教程与选购指南 | 机场排行2027"
+  description="机场排行2027文章中心完整收录200篇原创专题与2,000条独立问答：涵盖11大主题集群、20家品牌深度档案、套餐精算、客户端配置与风控排雷。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '文章中心', url: '/articles/' },
+  ]}
+>
+  <header>
+    <span class="jph-badge jph-badge-brass">200 篇原创指南体系 · 全量上线检索</span>
+    <h1 style="margin-top: 0.6rem;">机场排行2027 文章中心与 200 篇深度指南索引</h1>
+    <div class="answer-first-box">
+      <p>
+        <strong>体系架构：</strong>本站内容库围绕机场推荐核心业务建成共计 <strong>{metrics.plannedArticleCount} 篇</strong>独立原创专题（每篇标配 10 条深度问答、每条答案不少于 50 个汉字），覆盖 20 家核心品牌解读、78 档套餐精算、主流客户端调优、专线协议科普、AI/办公实战场景及风险避坑。目前全站 <strong>{published.length} 篇</strong>正文与 <strong>{published.length * 10} 条</strong>专题问答已全部完成质检并正式上线。
+      </p>
+    </div>
+  </header>
+
+  <!-- Published Articles List -->
+  {published.length > 0 && (
+    <section aria-label="已发布深度原创文章" style="margin-top: 1.5rem;">
+      <div class="jph-section-head">
+        <div>
+          <h2>已发布专题文章（{published.length} 篇 · 配套 {published.length * 10} 条独立问答）</h2>
+          <p class="jph-section-sub">全面覆盖品牌深读、横向对比、78档单GB精算、全平台客户端教程、协议科普、实用场景与风控排查。</p>
+        </div>
+      </div>
+      <div class="jph-grid-2">
+        {published.map((art) => (
+          <a href={`/articles/${art.slug}/`} class="jph-card jph-pub-card">
+            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem;">
+              <span class="jph-badge jph-badge-garnet">{art.clusterLabel}</span>
+              <span class="jph-badge jph-badge-teal jph-mono">{art.primaryKeyword}</span>
+            </div>
+            <h3 style="margin: 0 0 0.4rem; font-size: 1.08rem; color: var(--jph-ink);">{art.title}</h3>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--jph-ink-2);">{art.description}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Batch Schedule Overview -->
+  <section aria-label="六批次内容专题概览" style="margin-top: 1.5rem;">
+    <h2>六批次原创内容收官总览（总计 200 篇 · 2,000 条文章 FAQ）</h2>
+    <div class="jph-grid-3">
+      {batchSummary.map((b) => (
+        <div class="jph-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem;">
+            <span class="jph-badge jph-badge-garnet jph-mono">第 {b.batchNumber} 批</span>
+            <span class="jph-mono" style="font-size: 0.8rem; color: var(--jph-teal);">已上线 {b.count} 篇</span>
+          </div>
+          <h3 style="margin-top: 0.5rem;">{b.batchLabel}</h3>
+          <p class="jph-mono" style="margin: 0; font-size: 0.88rem; color: var(--jph-ink-2);">
+            正文 {b.count} 篇 · 配套 {b.faqTarget} 条独立问答
+          </p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 11 Thematic Clusters -->
+  <section aria-label="十一大主题集群" style="margin-top: 2rem;">
+    <h2>十一大主题集群分布</h2>
+    <div class="jph-cluster-tags">
+      {clusters.map((c) => (
+        <button
+          type="button"
+          id={`cluster-${c.id}`}
+          class="jph-btn jph-btn-outline jph-cluster-btn"
+          data-cluster={c.id}
+        >
+          {c.label} <span class="jph-mono">({c.count})</span>
+        </button>
+      ))}
+      <button type="button" class="jph-btn jph-btn-primary jph-cluster-btn" data-cluster="all">
+        查看全部 200 篇专题
+      </button>
+    </div>
+  </section>
+
+  <!-- Filterable 200-Article Ledger -->
+  <section aria-label="200篇专题索引列表" style="margin-top: 1.5rem;">
+    <div class="jph-card-warm jph-art-filter">
+      <label class="jph-art-field">
+        <span>按批次筛选：</span>
+        <select id="art-batch">
+          <option value="all">全部 6 批次 (200篇)</option>
+          {batchSummary.map((b) => (
+            <option value={String(b.batchNumber)}>第 {b.batchNumber} 批（{b.count}篇）</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="jph-art-field">
+        <span>关键词搜索文章：</span>
+        <input id="art-q" type="search" placeholder="输入品牌、协议或客户端名（如 环球梯 / VLESS / Clash）" />
+      </label>
+    </div>
+
+    <p id="art-count" class="jph-mono" style="font-size: 0.84rem; color: var(--jph-ink-muted); margin: 0.7rem 0;">
+      当前展示：{plan.length} / {plan.length} 篇已发布专题
+    </p>
+
+    <div class="jph-table-wrap">
+      <table class="jph-table" id="art-table">
+        <thead>
+          <tr>
+            <th>编号</th>
+            <th>批次</th>
+            <th>主题集群</th>
+            <th>正式文章标题</th>
+            <th>主承接关键词</th>
+            <th>关联核心品牌</th>
+          </tr>
+        </thead>
+        <tbody>
+          {plan.map((item) => (
+            <tr
+              data-batch={String(item.batchNumber)}
+              data-cluster={item.cluster}
+              data-text={`${item.title} ${item.primaryKeyword} ${item.clusterLabel} ${item.primaryBrandSlug}`.toLowerCase()}
+            >
+              <td class="jph-mono">{String(item.order).padStart(3, '0')}</td>
+              <td class="jph-mono" style="white-space: nowrap;">第{item.batchNumber}批</td>
+              <td><span class="jph-badge jph-badge-neutral">{item.clusterLabel}</span></td>
+              <td>
+                {publishedSlugSet.has(item.slug) ? (
+                  <a href={`/articles/${item.slug}/`}><strong>{item.title}</strong></a>
+                ) : (
+                  <strong>{item.title}</strong>
+                )}
+              </td>
+              <td class="jph-mono">{item.primaryKeyword}</td>
+              <td>
+                <a href={`/brands/${item.primaryBrandSlug}/`}>查看品牌档案</a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .jph-cluster-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .jph-art-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: flex-end;
+  }
+  .jph-art-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+  .jph-art-field select,
+  .jph-art-field input {
+    min-height: 40px;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid var(--jph-border-strong);
+    border-radius: var(--jph-radius-sm);
+    background: var(--jph-surface);
+    font-size: 0.9rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const batchSel = document.getElementById('art-batch');
+    const qInput = document.getElementById('art-q');
+    const countEl = document.getElementById('art-count');
+    const clusterBtns = Array.from(document.querySelectorAll('.jph-cluster-btn'));
+    const rows = Array.from(document.querySelectorAll('#art-table tbody tr'));
+    let activeCluster = 'all';
+
+    function apply() {
+      if (!batchSel || !qInput || !countEl) return;
+      const bVal = batchSel.value;
+      const q = qInput.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((tr) => {
+        const rb = tr.getAttribute('data-batch');
+        const rc = tr.getAttribute('data-cluster');
+        const rt = tr.getAttribute('data-text') || '';
+        const ok =
+          (bVal === 'all' || rb === bVal) &&
+          (activeCluster === 'all' || rc === activeCluster) &&
+          (q.length === 0 || rt.includes(q));
+        tr.hidden = !ok;
+        if (ok) shown++;
+      });
+      countEl.textContent = '当前展示：' + shown + ' / ' + rows.length + ' 篇已发布专题';
+    }
+
+    clusterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCluster = btn.getAttribute('data-cluster') || 'all';
+        clusterBtns.forEach((b) => {
+          b.classList.remove('jph-btn-primary');
+          b.classList.add('jph-btn-outline');
+        });
+        btn.classList.remove('jph-btn-outline');
+        btn.classList.add('jph-btn-primary');
+        apply();
+      });
+    });
+
+    if (batchSel && qInput) {
+      batchSel.addEventListener('change', apply);
+      qInput.addEventListener('input', apply);
+    }
+  })();
+</script>

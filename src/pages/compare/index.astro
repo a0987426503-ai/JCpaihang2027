@@ -1,0 +1,326 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllPlans, getRankedBrands } from '../../lib/data';
+
+const brands = getRankedBrands();
+const allPlans = getAllPlans().sort((a, b) => a.unitCostCnyPerGb - b.unitCostCnyPerGb);
+
+const clientBrandsPayload = brands.map((b) => ({
+  rank: b.rank,
+  slug: b.slug,
+  name: b.name,
+  lineType: b.lineType,
+  protocols: b.protocols,
+  couponCode: b.couponCode,
+  inviteCode: b.inviteCode,
+  affiliateUrl: b.affiliateUrl,
+  minMonthly: b.minMonthlyPlan ? `¥${b.minMonthlyPlan.priceCny}/${b.minMonthlyPlan.trafficGb}GB` : '无独立月付',
+  minAnnual: b.minAnnualPlan ? `¥${b.minAnnualPlan.priceCny}/${b.minAnnualPlan.trafficGb}GB` : '无独立年付',
+  minOnetime: b.minOnetimePlan ? `¥${b.minOnetimePlan.priceCny}/${b.minOnetimePlan.trafficGb}GB` : '无买断包',
+  cheapestUnit: `¥${b.cheapestUnitCostPlan.unitCostCnyPerGb}/GB`,
+  plansCount: b.plans.length,
+  plans: b.plans.map((p) => `${p.name}（${p.cycleText} · ¥${p.priceCny} / ${p.trafficGb}GB · ¥${p.unitCostCnyPerGb}/GB）`),
+}));
+---
+
+<BaseLayout
+  title="机场横向对比中心与 78 档套餐单GB成本计算器"
+  description="同屏对比20家现役核心机场品牌参数，并支持按月付、年付、一次性不限时、协议类型与最高预算即时筛查全部78档归档套餐单GB成本。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '对比中心', url: '/compare/' },
+  ]}
+>
+  <header>
+    <span class="jph-badge jph-badge-teal">全库 20 家品牌 · 78 档归档参考套餐实时演算</span>
+    <h1 style="margin-top: 0.6rem;">机场横向对比与单 GB 成本精算中心</h1>
+    <p class="jph-section-sub">
+      统一读取品牌库与环球梯 SSOT 数据，支持任意两家品牌同屏逐项对比，以及跨品牌全周期低价筛选（价格参考口径：2026-12）。
+    </p>
+  </header>
+
+  <!-- A. Interactive 2-Brand Side-by-Side Comparison -->
+  <section class="jph-card jph-cmp-section" aria-label="双品牌并列对比工具">
+    <h2>一、双品牌同屏横向对比</h2>
+    <div class="jph-cmp-pickers">
+      <label class="jph-picker">
+        <span>选择品牌 A（左侧）</span>
+        <select id="cmp-a">
+          {brands.map((b, i) => (
+            <option value={b.slug} selected={i === 0}>#{b.rank} {b.name}</option>
+          ))}
+        </select>
+      </label>
+      <label class="jph-picker">
+        <span>选择品牌 B（右侧）</span>
+        <select id="cmp-b">
+          {brands.map((b, i) => (
+            <option value={b.slug} selected={i === 1}>#{b.rank} {b.name}</option>
+          ))}
+        </select>
+      </label>
+    </div>
+
+    <div class="jph-table-wrap" style="margin-top: 1rem;">
+      <table class="jph-table" id="cmp-matrix">
+        <thead>
+          <tr>
+            <th>对比维度</th>
+            <th id="cmp-th-a">#1 环球梯</th>
+            <th id="cmp-th-b">#2 大佬云</th>
+          </tr>
+        </thead>
+        <tbody id="cmp-tbody">
+          <tr>
+            <td><strong>榜单固定/锁定顺位</strong></td>
+            <td id="cmp-rank-a" class="jph-mono">#1</td>
+            <td id="cmp-rank-b" class="jph-mono">#2</td>
+          </tr>
+          <tr>
+            <td><strong>专线线路属性</strong></td>
+            <td id="cmp-line-a">{brands[0].lineType}</td>
+            <td id="cmp-line-b">{brands[1].lineType}</td>
+          </tr>
+          <tr>
+            <td><strong>兼容协议栈</strong></td>
+            <td id="cmp-proto-a" class="jph-mono">{brands[0].protocols.join(' / ')}</td>
+            <td id="cmp-proto-b" class="jph-mono">{brands[1].protocols.join(' / ')}</td>
+          </tr>
+          <tr>
+            <td><strong>月付起步参考</strong></td>
+            <td id="cmp-mo-a" class="jph-mono">{clientBrandsPayload[0].minMonthly}</td>
+            <td id="cmp-mo-b" class="jph-mono">{clientBrandsPayload[1].minMonthly}</td>
+          </tr>
+          <tr>
+            <td><strong>年付起步参考</strong></td>
+            <td id="cmp-an-a" class="jph-mono">{clientBrandsPayload[0].minAnnual}</td>
+            <td id="cmp-an-b" class="jph-mono">{clientBrandsPayload[1].minAnnual}</td>
+          </tr>
+          <tr>
+            <td><strong>不限时买断起步</strong></td>
+            <td id="cmp-on-a" class="jph-mono">{clientBrandsPayload[0].minOnetime}</td>
+            <td id="cmp-on-b" class="jph-mono">{clientBrandsPayload[1].minOnetime}</td>
+          </tr>
+          <tr>
+            <td><strong>最低折合单GB成本</strong></td>
+            <td id="cmp-unit-a" class="jph-mono">{clientBrandsPayload[0].cheapestUnit}</td>
+            <td id="cmp-unit-b" class="jph-mono">{clientBrandsPayload[1].cheapestUnit}</td>
+          </tr>
+          <tr>
+            <td><strong>公开优惠码 / 邀请码</strong></td>
+            <td id="cmp-code-a" class="jph-mono">{brands[0].couponCode ?? '无公开码'} / {brands[0].inviteCode}</td>
+            <td id="cmp-code-b" class="jph-mono">{brands[1].couponCode ?? '无公开码'} / {brands[1].inviteCode}</td>
+          </tr>
+          <tr>
+            <td><strong>完整档案与官方入口</strong></td>
+            <td id="cmp-link-a">
+              <a href={`/brands/${brands[0].slug}/`}>档案页</a> ·
+              <a href={brands[0].affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer">注册↗</a>
+            </td>
+            <td id="cmp-link-b">
+              <a href={`/brands/${brands[1].slug}/`}>档案页</a> ·
+              <a href={brands[1].affiliateUrl} target="_blank" rel="nofollow sponsored noopener noreferrer">注册↗</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="jph-disclosure" style="margin-top: 0.65rem; margin-bottom: 0;">
+      含推广链接，通过链接注册可能为本站带来佣金。上方各品牌方案明细详见各自档案页与下方全库套餐计算器。
+    </p>
+  </section>
+
+  <!-- B. Full 78-Plan Per-GB Calculator & Filter -->
+  <section id="plan-calculator" class="jph-cmp-section" aria-label="78档全库套餐筛选与成本排位">
+    <div class="jph-section-head">
+      <div>
+        <h2>二、全站 {allPlans.length} 档归档参考套餐按单 GB 成本排位</h2>
+        <p class="jph-section-sub">支持按计费周期、预算上限与最低月流量过滤，默认按折算每 GB 单价由低到高排列。</p>
+      </div>
+    </div>
+
+    <div class="jph-card-warm jph-calc-controls">
+      <label class="jph-picker">
+        <span>计费周期</span>
+        <select id="calc-cycle">
+          <option value="all">全部周期 ({allPlans.length}档)</option>
+          <option value="monthly">仅看月付重计</option>
+          <option value="annual">仅看年付月重计</option>
+          <option value="custom">仅看年付弹性总量</option>
+          <option value="onetime">仅看一次性不限时买断</option>
+        </select>
+      </label>
+
+      <label class="jph-picker">
+        <span>单笔最高预算（元）</span>
+        <input id="calc-max-price" type="number" min="5" max="1000" value="1000" />
+      </label>
+
+      <label class="jph-picker">
+        <span>最低配额要求（GB）</span>
+        <input id="calc-min-gb" type="number" min="0" max="2000" value="0" />
+      </label>
+
+      <button type="button" id="calc-reset" class="jph-btn jph-btn-outline">还原默认</button>
+    </div>
+
+    <p id="calc-status" class="jph-mono" style="font-size: 0.84rem; color: var(--jph-ink-muted); margin: 0.7rem 0;">
+      当前命中：{allPlans.length} / {allPlans.length} 档参考套餐
+    </p>
+
+    <div class="jph-table-wrap">
+      <table class="jph-table" id="calc-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>所属品牌</th>
+            <th>套餐名称</th>
+            <th>周期类型</th>
+            <th>参考价</th>
+            <th>标注流量</th>
+            <th>折合单GB</th>
+            <th>重置及备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          {allPlans.map((p, idx) => (
+            <tr data-cycle={p.cycle} data-price={p.priceCny} data-gb={p.trafficGb}>
+              <td class="jph-mono">{idx + 1}</td>
+              <td>
+                <a href={`/brands/${p.brandSlug}/`} style="font-weight: 700;">
+                  #{p.brandRank} {p.brandName}
+                </a>
+              </td>
+              <td>{p.name}</td>
+              <td><span class="jph-badge jph-badge-neutral">{p.cycleText}</span></td>
+              <td class="jph-mono"><strong>¥{p.priceCny}</strong></td>
+              <td class="jph-mono">{p.trafficGb} GB</td>
+              <td class="jph-mono" style="color: var(--jph-teal); font-weight: 700;">¥{p.unitCostCnyPerGb}</td>
+              <td>{p.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <script is:inline type="application/json" id="cmp-brands-json" set:html={JSON.stringify(clientBrandsPayload)} />
+</BaseLayout>
+
+<style>
+  .jph-cmp-section {
+    margin-top: 1.75rem;
+  }
+  .jph-cmp-pickers,
+  .jph-calc-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: flex-end;
+  }
+  .jph-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--jph-ink-2);
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+  .jph-picker select,
+  .jph-picker input {
+    min-height: 40px;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--jph-border-strong);
+    border-radius: var(--jph-radius-sm);
+    background: var(--jph-surface);
+    color: var(--jph-ink);
+    font-size: 0.9rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const rawJson = document.getElementById('cmp-brands-json');
+    if (rawJson) {
+      const list = JSON.parse(rawJson.textContent || '[]');
+      const map = new Map(list.map((x) => [x.slug, x]));
+      const selA = document.getElementById('cmp-a');
+      const selB = document.getElementById('cmp-b');
+
+      function setCell(id, text) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
+      function renderSide(side, item) {
+        if (!item) return;
+        setCell('cmp-th-' + side, '#' + item.rank + ' ' + item.name);
+        setCell('cmp-rank-' + side, '#' + item.rank);
+        setCell('cmp-line-' + side, item.lineType);
+        setCell('cmp-proto-' + side, item.protocols.join(' / '));
+        setCell('cmp-mo-' + side, item.minMonthly);
+        setCell('cmp-an-' + side, item.minAnnual);
+        setCell('cmp-on-' + side, item.minOnetime);
+        setCell('cmp-unit-' + side, item.cheapestUnit);
+        setCell('cmp-code-' + side, (item.couponCode || '无公开码') + ' / ' + item.inviteCode);
+        const linkTd = document.getElementById('cmp-link-' + side);
+        if (linkTd) {
+          linkTd.textContent = '';
+          const a1 = document.createElement('a');
+          a1.href = '/brands/' + item.slug + '/';
+          a1.textContent = '档案页';
+          const sep = document.createTextNode(' · ');
+          const a2 = document.createElement('a');
+          a2.href = item.affiliateUrl;
+          a2.target = '_blank';
+          a2.rel = 'nofollow sponsored noopener noreferrer';
+          a2.textContent = '注册↗';
+          linkTd.append(a1, sep, a2);
+        }
+      }
+
+      if (selA && selB) {
+        selA.addEventListener('change', () => renderSide('a', map.get(selA.value)));
+        selB.addEventListener('change', () => renderSide('b', map.get(selB.value)));
+      }
+    }
+
+    const cycleEl = document.getElementById('calc-cycle');
+    const maxPriceEl = document.getElementById('calc-max-price');
+    const minGbEl = document.getElementById('calc-min-gb');
+    const resetEl = document.getElementById('calc-reset');
+    const statusEl = document.getElementById('calc-status');
+    const rows = Array.from(document.querySelectorAll('#calc-table tbody tr'));
+
+    function filterPlans() {
+      if (!cycleEl || !maxPriceEl || !minGbEl || !statusEl) return;
+      const c = cycleEl.value;
+      const maxP = Number(maxPriceEl.value) || 99999;
+      const minG = Number(minGbEl.value) || 0;
+      let count = 0;
+      rows.forEach((tr) => {
+        const rc = tr.getAttribute('data-cycle');
+        const rp = Number(tr.getAttribute('data-price'));
+        const rg = Number(tr.getAttribute('data-gb'));
+        const show = (c === 'all' || rc === c) && rp <= maxP && rg >= minG;
+        tr.hidden = !show;
+        if (show) count++;
+      });
+      statusEl.textContent = '当前命中：' + count + ' / ' + rows.length + ' 档参考套餐';
+    }
+
+    if (cycleEl && maxPriceEl && minGbEl && resetEl) {
+      cycleEl.addEventListener('change', filterPlans);
+      maxPriceEl.addEventListener('input', filterPlans);
+      minGbEl.addEventListener('input', filterPlans);
+      resetEl.addEventListener('click', () => {
+        cycleEl.value = 'all';
+        maxPriceEl.value = '1000';
+        minGbEl.value = '0';
+        filterPlans();
+      });
+    }
+  })();
+</script>

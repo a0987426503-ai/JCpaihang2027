@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_NAME, SITE_URL } from '../../lib/data';
+---
+
+<BaseLayout
+  title={`联系与勘误说明 | ${SITE_NAME}`}
+  description={`说明 ${SITE_NAME}（${SITE_URL}）公开勘误核对规范、资料更新机制及品牌参数查重指引。`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '联系与勘误', url: '/contact/' },
+  ]}
+>
+  <article class="prose jph-card">
+    <h1>联系与勘误说明</h1>
+    <p>
+      {SITE_NAME}（<span class="jph-mono">{SITE_URL}/</span>）专注纯静态机场品牌档案建设与数据核验维护。为避免公开页面散落未经核实或容易引起骚扰的私人通讯渠道，本站页脚与正文不展示任何非官方即时通讯账号、私人号码或未经确认的邮箱地址。
+    </p>
+    <h2>资料勘误与价格核对机制</h2>
+    <ul>
+      <li>若您发现某个品牌的套餐价格、月流量额度或公开优惠码发生变动，请始终以跳转至目标品牌官方结账面板后实时显示的价格及规则为准。</li>
+      <li>本站定期依据最新权威资料包对 20 家核心品牌档案及环球梯 SSOT 数据源文件执行版本化集中刷新与全站残留校验，确保页面间参数一致。</li>
+      <li>本站绝不冒充任何一家在榜机场的官方客服，如需处理账号充值、订阅重置或工单售后问题，请直接登录您所购买品牌的用户中心提交官方工单。</li>
+    </ul>
+  </article>
+</BaseLayout>

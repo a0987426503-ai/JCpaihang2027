@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+qa/reports/
+qa/screenshots/
+qa/reference-corpus/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

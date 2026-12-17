@@ -1,0 +1,301 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PromoActionBar from '../../components/PromoActionBar.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import {
+  getBrandBySlug,
+  getPublishedArticles,
+  getRankedBrands,
+  SITE_NAME,
+  SITE_URL,
+  type PublishedArticle,
+} from '../../lib/data';
+import { buildFaqJsonLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  const articles = getPublishedArticles();
+  return articles.map((article, idx) => ({
+    params: { slug: article.slug },
+    props: {
+      article,
+      prevArticle: idx > 0 ? articles[idx - 1] : null,
+      nextArticle: idx < articles.length - 1 ? articles[idx + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  article: PublishedArticle;
+  prevArticle: PublishedArticle | null;
+  nextArticle: PublishedArticle | null;
+}
+
+const { article, prevArticle, nextArticle } = Astro.props;
+const primaryBrand = getBrandBySlug(article.primaryBrandSlug) ?? getRankedBrands()[0];
+const relatedBrands = article.relatedBrandSlugs
+  .map((s) => getBrandBySlug(s))
+  .filter((b): b is NonNullable<typeof b> => Boolean(b && b.slug !== primaryBrand.slug));
+
+const allPublished = getPublishedArticles();
+const sameCluster = allPublished
+  .filter((a) => a.slug !== article.slug && (a.cluster === article.cluster || a.primaryBrandSlug === article.primaryBrandSlug))
+  .slice(0, 4);
+
+const schemaType =
+  article.cluster === 'client_guide' || article.cluster === 'tech_protocol' || article.cluster === 'troubleshooting'
+    ? 'TechArticle'
+    : 'Article';
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': schemaType,
+  headline: article.title,
+  description: article.description,
+  image: `${SITE_URL}/og-cover.svg`,
+  datePublished: article.publishedAt,
+  dateModified: article.updatedAt,
+  inLanguage: 'zh-CN',
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `${SITE_URL}/articles/${article.slug}/`,
+  },
+  author: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_URL}/favicon.svg`,
+    },
+  },
+};
+
+const faqSchema = buildFaqJsonLd(article.faqs);
+---
+
+<BaseLayout
+  title={article.title}
+  description={article.description}
+  ogType="article"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '文章中心', url: '/articles/' },
+    { name: article.title, url: `/articles/${article.slug}/` },
+  ]}
+  schemas={[articleSchema, faqSchema]}
+>
+  <article class="prose">
+    <header class="jph-card jph-art-head">
+      <div class="jph-art-badges">
+        <span class="jph-badge jph-badge-garnet">{article.clusterLabel}</span>
+        <span class="jph-badge jph-badge-teal jph-mono">关键词：{article.primaryKeyword}</span>
+        <span class="jph-badge jph-badge-neutral jph-mono">更新日期：{article.updatedAt}</span>
+      </div>
+
+      <h1 style="margin-top: 0.7rem;">{article.title}</h1>
+
+      <div class="answer-first-box">
+        <p style="margin: 0;"><strong>核心结论：</strong>{article.answerFirst}</p>
+      </div>
+    </header>
+
+    <!-- Main Article Sections -->
+    <div class="jph-art-body">
+      {article.sections.map((sec, idx) => (
+        <section class="jph-card jph-art-section">
+          <h2>{idx + 1}. {sec.heading}</h2>
+          {sec.paragraphs.map((p) => (
+            <p>{p}</p>
+          ))}
+        </section>
+      ))}
+
+      {article.table && (
+        <section class="jph-card jph-art-section" aria-label={article.table.caption}>
+          <h2>参数与成本对比明细</h2>
+          <p class="jph-section-sub" style="margin-bottom: 0.85rem;">{article.table.caption}</p>
+          <div class="jph-table-wrap">
+            <table class="jph-table">
+              <thead>
+                <tr>
+                  {article.table.headers.map((h) => (
+                    <th>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {article.table.rows.map((row) => (
+                  <tr>
+                    {row.map((cell) => (
+                      <td>{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </div>
+
+    <!-- Primary Brand Conversion Card -->
+    <section class="jph-card-warm jph-art-brand-box" aria-label="关联主推品牌入口">
+      <div class="jph-ab-head">
+        <span class="jph-rank-pill jph-mono">总榜第 {String(primaryBrand.rank).padStart(2, '0')} 位</span>
+        <h2 style="margin: 0; font-size: 1.25rem;">
+          <a href={`/brands/${primaryBrand.slug}/`}>{primaryBrand.name}</a>（{primaryBrand.lineType}）
+        </h2>
+        <span class="jph-badge jph-badge-neutral jph-mono">{primaryBrand.protocols.join(' / ')}</span>
+      </div>
+      <p style="margin: 0.65rem 0 0.85rem; color: var(--jph-ink-2);">{primaryBrand.summary}</p>
+      <PromoActionBar
+        brandName={primaryBrand.name}
+        affiliateUrl={primaryBrand.affiliateUrl}
+        officialUrl={primaryBrand.officialUrl}
+        couponCode={primaryBrand.couponCode}
+        inviteCode={primaryBrand.inviteCode}
+      />
+      <p style="margin: 0.65rem 0 0; font-size: 0.86rem;">
+        <a href={`/brands/${primaryBrand.slug}/`}>查看 {primaryBrand.name} 完整套餐与10条独立问答 →</a>
+        {primaryBrand.rank === 1 && (
+          <>
+            {' · '}
+            <a href="/huanqiuti/">进入环球梯 10 档 SSOT 专题 →</a>
+          </>
+        )}
+      </p>
+    </section>
+
+    <!-- Related Brands -->
+    {relatedBrands.length > 0 && (
+      <section class="jph-art-section" aria-label="文中涉及对照品牌">
+        <h2>文中对照核心品牌档案</h2>
+        <div class="jph-grid-3">
+          {relatedBrands.map((rb) => (
+            <a href={`/brands/${rb.slug}/`} class="jph-card jph-rel-brand-card">
+              <span class="jph-mono" style="font-size: 0.8rem; color: var(--jph-garnet); font-weight: 700;">
+                第 {rb.rank} 名 · {rb.lineType}
+              </span>
+              <strong style="font-size: 1.08rem; color: var(--jph-ink);">{rb.name}</strong>
+              <span style="font-size: 0.82rem; color: var(--jph-ink-muted);">{rb.tagline}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Article FAQs (10 independent Q&As + 1:1 JSON-LD) -->
+    <FaqAccordion
+      faqs={article.faqs}
+      title={`本文专题问答（共 ${article.faqs.length} 问）`}
+      subtitle={`围绕“${article.primaryKeyword}”与相关品牌套餐规则编写，答案与页面结构化标记逐条一致。`}
+    />
+
+    <!-- Related Published Articles -->
+    {sameCluster.length > 0 && (
+      <section class="jph-art-section" aria-label="延伸专题阅读">
+        <h2>延伸阅读与相关指南</h2>
+        <div class="jph-grid-2">
+          {sameCluster.map((ra) => (
+            <a href={`/articles/${ra.slug}/`} class="jph-card jph-rel-art-card">
+              <span class="jph-badge jph-badge-neutral">{ra.clusterLabel}</span>
+              <strong style="color: var(--jph-ink); margin-top: 0.4rem; display: block;">{ra.title}</strong>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Prev / Next Article -->
+    <nav class="jph-prev-next" aria-label="相邻文章导航">
+      {prevArticle ? (
+        <a href={`/articles/${prevArticle.slug}/`} class="jph-card jph-pn-card">
+          <span class="jph-pn-dir">← 上一篇</span>
+          <strong>{prevArticle.title}</strong>
+        </a>
+      ) : (
+        <div />
+      )}
+      {nextArticle ? (
+        <a href={`/articles/${nextArticle.slug}/`} class="jph-card jph-pn-card is-next">
+          <span class="jph-pn-dir">下一篇 →</span>
+          <strong>{nextArticle.title}</strong>
+        </a>
+      ) : (
+        <div />
+      )}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .jph-art-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .jph-art-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    margin-top: 1.25rem;
+  }
+  .jph-art-section {
+    margin-top: 0.5rem;
+  }
+  .jph-art-brand-box {
+    margin-top: 1.75rem;
+  }
+  .jph-ab-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .jph-rank-pill {
+    background: var(--jph-ink);
+    color: #FCD34D;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+  }
+  .jph-rel-brand-card,
+  .jph-rel-art-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .jph-prev-next {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .jph-pn-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--jph-ink);
+  }
+  .jph-pn-card.is-next {
+    text-align: right;
+  }
+  .jph-pn-dir {
+    font-size: 0.8rem;
+    color: var(--jph-ink-muted);
+  }
+  @media (max-width: 680px) {
+    .jph-prev-next {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .jph-pn-card.is-next {
+      text-align: left;
+    }
+  }
+</style>

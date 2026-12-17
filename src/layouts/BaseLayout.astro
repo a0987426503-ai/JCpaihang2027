@@ -1,0 +1,104 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { SITE_NAME, SITE_URL } from '../lib/data';
+import {
+  buildBreadcrumbJsonLd,
+  buildCanonical,
+  buildOrganizationJsonLd,
+  buildWebSiteJsonLd,
+  type BreadcrumbItem,
+} from '../lib/seo';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogType?: 'website' | 'article';
+  breadcrumbs?: BreadcrumbItem[];
+  schemas?: Record<string, unknown>[];
+  pagefindIgnore?: boolean;
+}
+
+const {
+  title,
+  description,
+  noindex = false,
+  ogType = 'website',
+  breadcrumbs,
+  schemas = [],
+  pagefindIgnore = false,
+} = Astro.props;
+
+const currentPath = Astro.url.pathname;
+const canonicalUrl = buildCanonical(currentPath === '/404/' ? '/404.html' : currentPath);
+const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+const ogImage = `${SITE_URL}/og-cover.svg`;
+
+const baseSchemas: Record<string, unknown>[] = [buildWebSiteJsonLd(), buildOrganizationJsonLd()];
+if (breadcrumbs && breadcrumbs.length > 0) {
+  baseSchemas.push(buildBreadcrumbJsonLd(breadcrumbs));
+}
+const allSchemas = [...baseSchemas, ...schemas];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content="zh_CN" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {allSchemas.map((schema) => (
+      <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <SiteHeader currentPath={currentPath} />
+
+    <main
+      class="jph-main"
+      data-pagefind-body={pagefindIgnore ? undefined : ''}
+      data-pagefind-ignore={pagefindIgnore ? 'all' : undefined}
+    >
+      <div class="jph-container">
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <nav class="jph-breadcrumb" aria-label="面包屑导航">
+            {breadcrumbs.map((bc, idx) => (
+              <>
+                {idx > 0 && <span aria-hidden="true">/</span>}
+                {idx === breadcrumbs.length - 1 ? (
+                  <span aria-current="page">{bc.name}</span>
+                ) : (
+                  <a href={bc.url}>{bc.name}</a>
+                )}
+              </>
+            ))}
+          </nav>
+        )}
+        <slot />
+      </div>
+    </main>
+
+    <SiteFooter />
+  </body>
+</html>

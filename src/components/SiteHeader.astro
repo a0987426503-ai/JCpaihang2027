@@ -1,0 +1,348 @@
+---
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const navItems = [
+  { href: '/', label: '首页' },
+  { href: '/bangdan/', label: '机场排行榜' },
+  { href: '/brands/', label: '20家品牌' },
+  { href: '/huanqiuti/', label: '环球梯专题' },
+  { href: '/reviews/', label: '评测中心' },
+  { href: '/compare/', label: '对比中心' },
+  { href: '/articles/', label: '文章中心' },
+  { href: '/faq/', label: 'FAQ中心' },
+];
+
+function isActive(href: string, path: string): boolean {
+  if (href === '/') return path === '/';
+  return path.startsWith(href);
+}
+---
+
+<header class="jph-header">
+  <div class="jph-topbar">
+    <div class="jph-container jph-topbar-inner">
+      <span class="jph-topbar-note">
+        <strong>机场排行2027</strong> · 20家现役核心品牌持久化榜单 · 商业排序与客观资料清晰区隔
+      </span>
+      <div class="jph-topbar-actions">
+        <a href="/huanqiuti/" class="jph-topbar-pill">No.1 环球梯 SSOT（月付¥19起 · 优惠码 HQ66）</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="jph-nav-bar">
+    <div class="jph-container jph-nav-inner">
+      <a href="/" class="jph-brand" aria-label="机场排行2027 首页">
+        <svg class="jph-logo" viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
+          <rect width="48" height="48" rx="12" fill="#1C1917" />
+          <rect x="3" y="3" width="42" height="42" rx="10" stroke="#B45309" stroke-opacity="0.5" stroke-width="1.5" />
+          <path d="M12 34V24H18V34H12Z" fill="#D97706" />
+          <path d="M21 34V17H27V34H21Z" fill="#9F1239" />
+          <path d="M30 34V11H36V34H30Z" fill="#F59E0B" />
+          <path d="M11 36.5H37" stroke="#F9F7F3" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <span class="jph-brand-text">
+          <span class="jph-brand-name">机场排行2027</span>
+          <span class="jph-brand-domain jph-mono">jichangpaihang2027.blog</span>
+        </span>
+      </a>
+
+      <nav class="jph-desktop-nav" aria-label="主导航">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class:list={['jph-nav-link', { 'is-active': isActive(item.href, currentPath) }]}
+            aria-current={isActive(item.href, currentPath) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <div class="jph-nav-tools">
+        <a href="/search/" class="jph-search-btn" aria-label="站内搜索">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <span>搜索</span>
+        </a>
+        <button
+          type="button"
+          id="jph-menu-toggle"
+          class="jph-menu-btn"
+          aria-expanded="false"
+          aria-controls="jph-mobile-drawer"
+          aria-label="打开导航菜单"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="jph-mobile-drawer" class="jph-drawer" hidden>
+    <div class="jph-drawer-head">
+      <span class="jph-drawer-title">导航目录</span>
+      <button type="button" id="jph-drawer-close" class="jph-drawer-close" aria-label="关闭导航菜单">✕</button>
+    </div>
+    <nav class="jph-drawer-nav" aria-label="移动端主导航">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class:list={['jph-drawer-link', { 'is-active': isActive(item.href, currentPath) }]}
+        >
+          {item.label}
+        </a>
+      ))}
+      <a href="/search/" class="jph-drawer-link">站内全文搜索</a>
+    </nav>
+    <div class="jph-drawer-sub">
+      <a href="/methodology/">评测口径</a>
+      <a href="/disclosure/">推广披露</a>
+      <a href="/about/">关于本站</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .jph-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--jph-surface);
+    border-bottom: 1px solid var(--jph-border);
+  }
+  .jph-topbar {
+    background: var(--jph-surface-dark);
+    color: var(--jph-ink-invert-muted);
+    font-size: 0.78rem;
+    padding-block: 0.42rem;
+  }
+  .jph-topbar-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+  .jph-topbar-note strong {
+    color: #FDE68A;
+    font-weight: 700;
+  }
+  .jph-topbar-pill {
+    display: inline-block;
+    color: #FDE68A;
+    background: rgba(217, 119, 6, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 0.15rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .jph-topbar-pill:hover {
+    background: rgba(217, 119, 6, 0.28);
+    color: #FFFFFF;
+  }
+  .jph-nav-bar {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+  }
+  .jph-nav-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 64px;
+  }
+  .jph-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--jph-ink);
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  .jph-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    min-width: 0;
+  }
+  .jph-brand-name {
+    font-family: var(--jph-font-serif);
+    font-weight: 700;
+    font-size: 1.08rem;
+    color: var(--jph-ink);
+  }
+  .jph-brand-domain {
+    font-size: 0.7rem;
+    color: var(--jph-ink-muted);
+  }
+  .jph-desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-wrap: wrap;
+  }
+  .jph-nav-link {
+    padding: 0.45rem 0.68rem;
+    border-radius: var(--jph-radius-sm);
+    color: var(--jph-ink-2);
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .jph-nav-link:hover {
+    background: var(--jph-canvas-alt);
+    color: var(--jph-garnet);
+  }
+  .jph-nav-link.is-active {
+    background: var(--jph-garnet-soft);
+    color: var(--jph-garnet);
+  }
+  .jph-nav-tools {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+  .jph-search-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 40px;
+    padding: 0.4rem 0.78rem;
+    border: 1px solid var(--jph-border-strong);
+    border-radius: var(--jph-radius-sm);
+    color: var(--jph-ink);
+    background: var(--jph-surface-warm);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .jph-search-btn:hover {
+    border-color: var(--jph-garnet);
+    color: var(--jph-garnet);
+  }
+  .jph-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--jph-border-strong);
+    border-radius: var(--jph-radius-sm);
+    background: var(--jph-surface);
+    color: var(--jph-ink);
+    cursor: pointer;
+  }
+  .jph-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(300px, 90vw);
+    background: var(--jph-surface);
+    border-left: 1px solid var(--jph-border-strong);
+    box-shadow: -12px 0 32px rgba(28, 25, 23, 0.22);
+    z-index: 80;
+    padding: 1.25rem;
+    overflow-y: auto;
+  }
+  .jph-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--jph-border);
+    margin-bottom: 0.85rem;
+  }
+  .jph-drawer-title {
+    font-family: var(--jph-font-serif);
+    font-weight: 700;
+    font-size: 1.05rem;
+  }
+  .jph-drawer-close {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--jph-radius-sm);
+    border: 1px solid var(--jph-border);
+    background: var(--jph-canvas);
+    color: var(--jph-ink);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .jph-drawer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .jph-drawer-link {
+    padding: 0.68rem 0.85rem;
+    border-radius: var(--jph-radius-sm);
+    color: var(--jph-ink);
+    font-weight: 600;
+    font-size: 0.96rem;
+  }
+  .jph-drawer-link.is-active,
+  .jph-drawer-link:hover {
+    background: var(--jph-garnet-soft);
+    color: var(--jph-garnet);
+  }
+  .jph-drawer-sub {
+    margin-top: 1.25rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--jph-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.84rem;
+  }
+  @media (max-width: 1020px) {
+    .jph-desktop-nav {
+      display: none;
+    }
+    .jph-menu-btn {
+      display: inline-flex;
+    }
+  }
+  @media (max-width: 540px) {
+    .jph-topbar {
+      display: none;
+    }
+    .jph-brand-domain {
+      display: none;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const toggle = document.getElementById('jph-menu-toggle');
+    const drawer = document.getElementById('jph-mobile-drawer');
+    const closeBtn = document.getElementById('jph-drawer-close');
+    if (!toggle || !drawer || !closeBtn) return;
+    function setOpen(open) {
+      drawer.hidden = !open;
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) closeBtn.focus();
+    }
+    toggle.addEventListener('click', function () {
+      setOpen(drawer.hidden);
+    });
+    closeBtn.addEventListener('click', function () {
+      setOpen(false);
+      toggle.focus();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !drawer.hidden) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+  })();
+</script>

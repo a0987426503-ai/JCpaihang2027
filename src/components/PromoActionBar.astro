@@ -1,0 +1,134 @@
+---
+import { AFFILIATE_DISCLOSURE } from '../lib/data';
+
+interface Props {
+  brandName: string;
+  affiliateUrl: string;
+  officialUrl: string | null;
+  couponCode: string | null;
+  inviteCode: string;
+  compact?: boolean;
+  darkTheme?: boolean;
+}
+
+const {
+  brandName,
+  affiliateUrl,
+  officialUrl,
+  couponCode,
+  inviteCode,
+  compact = false,
+  darkTheme = false,
+} = Astro.props;
+---
+
+<div class:list={['jph-promo-box', { 'is-compact': compact, 'is-dark': darkTheme }]}>
+  <div class="jph-promo-actions">
+    <a
+      href={affiliateUrl}
+      target="_blank"
+      rel="nofollow sponsored noopener noreferrer"
+      class:list={['jph-btn', darkTheme ? 'jph-btn-gold' : 'jph-btn-primary']}
+    >
+      <span>前往 {brandName} 注册体验</span>
+      <span aria-hidden="true">↗</span>
+    </a>
+
+    {couponCode && (
+      <button
+        type="button"
+        class:list={['jph-btn', darkTheme ? 'jph-btn-dark-outline' : 'jph-btn-outline', 'jph-copy-btn']}
+        data-copy-text={couponCode}
+        data-default-label={`复制优惠码: ${couponCode}`}
+      >
+        复制优惠码: <span class="jph-mono">{couponCode}</span>
+      </button>
+    )}
+
+    {inviteCode && inviteCode !== '-' && (
+      <button
+        type="button"
+        class:list={['jph-btn', darkTheme ? 'jph-btn-dark-outline' : 'jph-btn-outline', 'jph-copy-btn']}
+        data-copy-text={inviteCode}
+        data-default-label={`邀请码: ${inviteCode}`}
+      >
+        邀请码: <span class="jph-mono">{inviteCode}</span>
+      </button>
+    )}
+
+    {officialUrl && (
+      <a
+        href={officialUrl}
+        target="_blank"
+        rel="nofollow noopener noreferrer"
+        class:list={['jph-btn', darkTheme ? 'jph-btn-dark-outline' : 'jph-btn-outline']}
+      >
+        独立官网入口
+      </a>
+    )}
+  </div>
+  <p class:list={['jph-disclosure', { 'is-dark-text': darkTheme }]}>
+    {AFFILIATE_DISCLOSURE} 下单扣款前请于品牌官方收银台核验实时标价与折扣券适用条件。
+  </p>
+</div>
+
+<style>
+  .jph-promo-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+  .jph-promo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+  }
+  .jph-disclosure.is-dark-text {
+    color: #D6D3D1;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    if (window.__jphCopyBound) return;
+    window.__jphCopyBound = true;
+    document.addEventListener('click', async function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('.jph-copy-btn') : null;
+      if (!btn) return;
+      const text = btn.getAttribute('data-copy-text') || '';
+      const origNodes = Array.from(btn.childNodes).map(function (n) {
+        return n.cloneNode(true);
+      });
+      if (!text) return;
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (_err) {
+        copied = false;
+      }
+      if (!copied) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (_err2) {
+          copied = false;
+        }
+      }
+      btn.textContent = copied ? '已复制: ' + text : '请手动复制: ' + text;
+      setTimeout(function () {
+        btn.replaceChildren.apply(btn, origNodes);
+      }, 2200);
+    });
+  })();
+</script>

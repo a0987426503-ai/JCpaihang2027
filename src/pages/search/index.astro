@@ -1,0 +1,182 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRankedBrands } from '../../lib/data';
+
+const quickBrands = getRankedBrands().slice(0, 6);
+---
+
+<BaseLayout
+  title="站内全文搜索 | 机场排行2027"
+  description="使用机场排行2027站内索引检索品牌档案、套餐参考价、优惠码、专线类型及FAQ解答。"
+  noindex={true}
+  pagefindIgnore={true}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '站内搜索', url: '/search/' },
+  ]}
+>
+  <header>
+    <span class="jph-badge jph-badge-neutral">Pagefind 全文索引</span>
+    <h1 style="margin-top: 0.6rem;">站内全文检索</h1>
+    <p class="jph-section-sub">输入品牌名、优惠码（如 HQ66、dly88）、协议（VLESS / Trojan）或套餐关键词进行全站静态检索。</p>
+  </header>
+
+  <section class="jph-card" style="margin-top: 1.25rem;">
+    <form id="jph-search-form" class="jph-search-form" role="search">
+      <label for="jph-search-input" class="sr-only">站内检索词</label>
+      <input
+        id="jph-search-input"
+        type="search"
+        placeholder="输入检索词，例如：环球梯 / 不限时 / Trojan / 96元"
+        autocomplete="off"
+      />
+      <button type="submit" class="jph-btn jph-btn-primary">搜索全站</button>
+    </form>
+
+    <div class="jph-quick-chips">
+      <span>快速检索：</span>
+      {quickBrands.map((b) => (
+        <button type="button" class="jph-chip-btn" data-q={b.name}>{b.name}</button>
+      ))}
+      <button type="button" class="jph-chip-btn" data-q="HQ66">HQ66</button>
+      <button type="button" class="jph-chip-btn" data-q="Trojan">Trojan</button>
+    </div>
+
+    <div id="jph-search-status" class="jph-mono" style="margin-top: 1rem; font-size: 0.85rem; color: var(--jph-ink-muted);">
+      请输入关键词开始检索。
+    </div>
+    <div id="jph-search-results" class="jph-search-results" aria-live="polite"></div>
+  </section>
+</BaseLayout>
+
+<style>
+  .jph-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  .jph-search-form input {
+    flex: 1 1 240px;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.55rem 0.85rem;
+    border: 1px solid var(--jph-border-strong);
+    border-radius: var(--jph-radius-sm);
+    font-size: 0.96rem;
+  }
+  .jph-quick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.85rem;
+    font-size: 0.82rem;
+    color: var(--jph-ink-muted);
+  }
+  .jph-chip-btn {
+    border: 1px solid var(--jph-border-strong);
+    background: var(--jph-canvas);
+    color: var(--jph-ink);
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    min-height: 32px;
+  }
+  .jph-chip-btn:hover {
+    border-color: var(--jph-garnet);
+    color: var(--jph-garnet);
+  }
+  .jph-search-results {
+    margin-top: 1rem;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+  .jph-sr-card {
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--jph-border);
+    border-radius: var(--jph-radius-sm);
+    background: var(--jph-surface-warm);
+  }
+  .jph-sr-card h2 {
+    font-size: 1.05rem;
+    margin: 0 0 0.3rem;
+  }
+  .jph-sr-card p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--jph-ink-2);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const form = document.getElementById('jph-search-form');
+    const input = document.getElementById('jph-search-input');
+    const statusEl = document.getElementById('jph-search-status');
+    const resultsEl = document.getElementById('jph-search-results');
+    const chips = Array.from(document.querySelectorAll('.jph-chip-btn'));
+    let pagefindPromise = null;
+
+    function getPagefind() {
+      if (!pagefindPromise) {
+        pagefindPromise = import('/pagefind/pagefind.js').catch(() => null);
+      }
+      return pagefindPromise;
+    }
+
+    async function runSearch(query) {
+      const q = (query || '').trim();
+      if (!resultsEl || !statusEl) return;
+      resultsEl.textContent = '';
+      if (!q) {
+        statusEl.textContent = '请输入关键词开始检索。';
+        return;
+      }
+      statusEl.textContent = '正在检索 “' + q + '” ...';
+      const pf = await getPagefind();
+      if (!pf) {
+        statusEl.textContent = '搜索索引尚未加载（请通过正式静态构建预览访问）。';
+        return;
+      }
+      const res = await pf.search(q);
+      const top = res.results.slice(0, 15);
+      statusEl.textContent = '共命中 ' + res.results.length + ' 条页面（展示前 ' + top.length + ' 条）。';
+      for (const item of top) {
+        const data = await item.data();
+        const card = document.createElement('article');
+        card.className = 'jph-sr-card';
+        const h2 = document.createElement('h2');
+        const link = document.createElement('a');
+        link.href = data.url;
+        link.textContent = (data.meta && data.meta.title) || data.url;
+        h2.appendChild(link);
+        const p = document.createElement('p');
+        p.textContent = (data.excerpt || '').replace(/<[^>]+>/g, '');
+        card.append(h2, p);
+        resultsEl.appendChild(card);
+      }
+    }
+
+    if (form && input) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        runSearch(input.value);
+      });
+      const initialQ = new URLSearchParams(window.location.search).get('q');
+      if (initialQ) {
+        input.value = initialQ;
+        runSearch(initialQ);
+      }
+    }
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const q = chip.getAttribute('data-q') || '';
+        if (input) input.value = q;
+        runSearch(q);
+      });
+    });
+  })();
+</script>

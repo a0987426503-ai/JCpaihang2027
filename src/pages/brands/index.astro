@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getRankedBrands } from '../../lib/data';
+
+const brands = getRankedBrands();
+---
+
+<BaseLayout
+  title="20家核心机场品牌档案库 | 机场排行2027"
+  description="集中检索20家现役核心机场品牌独立档案、原始推广入口、公开优惠码、协议栈及78档归档参考套餐（严格隔离历史23家旧快照）。"
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '20家品牌档案', url: '/brands/' },
+  ]}
+>
+  <header>
+    <span class="jph-badge jph-badge-teal">严格隔离历史23家旧库 · 仅保留20家现役核验资料</span>
+    <h1 style="margin-top: 0.6rem;">20 家核心机场品牌独立档案库</h1>
+    <p class="jph-section-sub">
+      每家品牌均设有独立档案详情页，完整收录归档参考套餐、原始邀请码/优惠码及 10 条针对该品牌的独立 FAQ 解答。
+    </p>
+  </header>
+
+  <div class="jph-brand-search-bar jph-card-warm">
+    <label for="b-query" class="jph-bs-label">快速检索品牌名称、优惠码或协议：</label>
+    <input
+      id="b-query"
+      type="search"
+      placeholder="例如：环球梯 / HQ66 / Trojan / 大佬云"
+      class="jph-bs-input"
+    />
+  </div>
+
+  <div class="jph-grid-3" id="b-grid">
+    {brands.map((b) => (
+      <article
+        class="jph-card jph-brand-card"
+        data-search={`${b.name} ${b.slug} ${b.couponCode ?? ''} ${b.lineType} ${b.protocols.join(' ')}`.toLowerCase()}
+      >
+        <div class="jph-bc-head">
+          <span class="jph-rank-pill jph-mono">#{String(b.rank).padStart(2, '0')}</span>
+          <span class="jph-badge jph-badge-neutral jph-mono">{b.protocols.join('/')}</span>
+        </div>
+        <h2 class="jph-bc-title">
+          <a href={`/brands/${b.slug}/`}>{b.name}</a>
+        </h2>
+        <p class="jph-bc-line">{b.lineType}</p>
+        <p class="jph-bc-tag">{b.tagline}</p>
+
+        <div class="jph-bc-meta jph-mono">
+          <span>{b.plans.length} 档参考方案</span>
+          <span>·</span>
+          <span>{b.faqs.length} 条独立FAQ</span>
+          {b.couponCode && (
+            <>
+              <span>·</span>
+              <span>码 {b.couponCode}</span>
+            </>
+          )}
+        </div>
+
+        <div class="jph-bc-actions">
+          <a href={`/brands/${b.slug}/`} class="jph-btn jph-btn-outline">进入档案页</a>
+          <a
+            href={b.affiliateUrl}
+            target="_blank"
+            rel="nofollow sponsored noopener noreferrer"
+            class="jph-btn jph-btn-primary"
+          >
+            官网注册 ↗
+          </a>
+        </div>
+      </article>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .jph-brand-search-bar {
+    margin-block: 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .jph-bs-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .jph-bs-input {
+    flex: 1 1 260px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid var(--jph-border-strong);
+    border-radius: var(--jph-radius-sm);
+    font-size: 0.92rem;
+    background: var(--jph-surface);
+  }
+  .jph-brand-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+  .jph-bc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .jph-rank-pill {
+    background: var(--jph-ink);
+    color: #FCD34D;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+  }
+  .jph-bc-title {
+    margin: 0.15rem 0 0;
+    font-size: 1.28rem;
+  }
+  .jph-bc-title a {
+    color: var(--jph-ink);
+  }
+  .jph-bc-title a:hover {
+    color: var(--jph-garnet);
+  }
+  .jph-bc-line {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--jph-teal);
+    font-weight: 600;
+  }
+  .jph-bc-tag {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--jph-ink-2);
+  }
+  .jph-bc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    color: var(--jph-ink-muted);
+    padding-top: 0.4rem;
+    border-top: 1px dashed var(--jph-border);
+  }
+  .jph-bc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.35rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const input = document.getElementById('b-query');
+    const cards = Array.from(document.querySelectorAll('#b-grid .jph-brand-card'));
+    if (!input) return;
+    input.addEventListener('input', function () {
+      const q = input.value.trim().toLowerCase();
+      for (const c of cards) {
+        const hay = c.getAttribute('data-search') || '';
+        c.hidden = q.length > 0 && !hay.includes(q);
+      }
+    });
+  })();
+</script>

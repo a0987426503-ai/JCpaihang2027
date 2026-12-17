@@ -1,0 +1,107 @@
+---
+import type { FaqItem } from '../lib/data';
+
+interface Props {
+  faqs: FaqItem[];
+  title?: string;
+  subtitle?: string;
+}
+
+const { faqs, title = '常见问题解答（FAQ）', subtitle } = Astro.props;
+---
+
+<section class="jph-faq-section" aria-label={title}>
+  <div class="jph-section-head">
+    <div>
+      <h2>{title}</h2>
+      {subtitle && <p class="jph-section-sub">{subtitle}</p>}
+    </div>
+    <span class="jph-badge jph-badge-neutral jph-mono">共 {faqs.length} 条</span>
+  </div>
+
+  <div class="jph-faq-list">
+    {faqs.map((faq, idx) => (
+      <details class="jph-faq-item" open={idx < 2}>
+        <summary class="jph-faq-q">
+          <span class="jph-faq-num jph-mono">{String(idx + 1).padStart(2, '0')}</span>
+          <span class="jph-faq-q-text">{faq.question}</span>
+          <span class="jph-faq-chevron" aria-hidden="true">+</span>
+        </summary>
+        <div class="faq-answer jph-faq-a">
+          <p>{faq.answer}</p>
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .jph-faq-section {
+    margin-top: 2rem;
+  }
+  .jph-faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+  .jph-faq-item {
+    background: var(--jph-surface);
+    border: 1px solid var(--jph-border);
+    border-radius: var(--jph-radius-md);
+    overflow: hidden;
+  }
+  .jph-faq-item[open] {
+    border-color: var(--jph-border-strong);
+    box-shadow: var(--jph-shadow-xs);
+  }
+  .jph-faq-q {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.95rem 1.1rem;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--jph-ink);
+  }
+  .jph-faq-q::-webkit-details-marker {
+    display: none;
+  }
+  .jph-faq-num {
+    color: var(--jph-garnet);
+    font-size: 0.85rem;
+    padding-top: 0.15rem;
+    flex-shrink: 0;
+  }
+  .jph-faq-q-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .jph-faq-chevron {
+    color: var(--jph-ink-muted);
+    font-size: 1.15rem;
+    line-height: 1.2;
+    flex-shrink: 0;
+    transition: transform 0.18s ease;
+  }
+  .jph-faq-item[open] .jph-faq-chevron {
+    transform: rotate(45deg);
+    color: var(--jph-garnet);
+  }
+  .jph-faq-a {
+    padding: 0 1.1rem 1.05rem 2.7rem;
+    color: var(--jph-ink-2);
+    font-size: 0.94rem;
+    line-height: 1.7;
+  }
+  .jph-faq-a p {
+    margin: 0;
+  }
+  @media (max-width: 480px) {
+    .jph-faq-a {
+      padding-left: 1.1rem;
+    }
+  }
+</style>

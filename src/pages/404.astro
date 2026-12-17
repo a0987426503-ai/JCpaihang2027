@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404) | 机场排行2027"
+  description="您访问的页面路径不存在，请返回机场排行2027首页、20家排行榜或使用站内搜索。"
+  noindex={true}
+  pagefindIgnore={true}
+>
+  <section class="jph-card" style="text-align: center; padding-block: 3rem;">
+    <p class="jph-mono" style="font-size: 2.5rem; font-weight: 800; color: var(--jph-garnet); margin-bottom: 0.5rem;">404</p>
+    <h1>未找到该页面地址</h1>
+    <p style="color: var(--jph-ink-muted); max-width: 52ch; margin: 0.5rem auto 1.5rem;">
+      当前请求的链接可能已更新或拼写有误。您可以通过下方核心入口重新浏览 20 家机场榜单或使用站内检索。
+    </p>
+    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.65rem;">
+      <a href="/" class="jph-btn jph-btn-primary">返回首页</a>
+      <a href="/bangdan/" class="jph-btn jph-btn-outline">查看 20 家排行榜</a>
+      <a href="/brands/" class="jph-btn jph-btn-outline">浏览品牌档案</a>
+      <a href="/search/" class="jph-btn jph-btn-outline">站内搜索</a>
+    </div>
+  </section>
+</BaseLayout>

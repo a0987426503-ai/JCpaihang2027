@@ -1,0 +1,188 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PromoActionBar from '../../components/PromoActionBar.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { getBrandBySlug, getHuanyutiSsot } from '../../lib/data';
+import { buildFaqJsonLd } from '../../lib/seo';
+
+const ssot = getHuanyutiSsot();
+const brand = getBrandBySlug('huanqiuti')!;
+const faqSchema = buildFaqJsonLd(brand.faqs);
+const monthlyPlans = brand.plans.filter((p) => p.cycle === 'monthly');
+const annualPlans = brand.plans.filter((p) => p.cycle === 'annual');
+const onetimePlans = brand.plans.filter((p) => p.cycle === 'onetime');
+---
+
+<BaseLayout
+  title="环球梯第一名核心专题与 10 档 SSOT 套餐精算"
+  description={`环球梯全站永久第1名权威SSOT专题：现售${ssot.summaryMetrics.totalActivePlans}档方案全拆解，月付¥${ssot.summaryMetrics.minMonthlyCny}/${ssot.summaryMetrics.minMonthlyTrafficGb}GB起，学生年付¥${ssot.summaryMetrics.studentAnnualCny}/年，配公开优惠码${ssot.sourceState.couponCode}。`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '机场排行榜', url: '/bangdan/' },
+    { name: '环球梯 SSOT 专题', url: '/huanqiuti/' },
+  ]}
+  schemas={[faqSchema]}
+>
+  <section class="jph-card-highlight">
+    <div class="jph-hqt-badges">
+      <span class="jph-badge jph-badge-brass jph-mono">永久第 1 名 · 单一权威源 SSOT</span>
+      <span class="jph-badge jph-badge-teal jph-mono">{ssot.sourceState.lineType} · {ssot.sourceState.protocols.join('/')}</span>
+    </div>
+    <h1 style="margin-top: 0.75rem;">环球梯（永久首位核心主推）10 档 SSOT 方案全解析</h1>
+    <p style="color: #E7E5E4;">
+      本页面全部数字直接从统一数据源 <code class="jph-mono">huanqiuti-ssot.json</code> 实时计算输出。现售序列包含 1 档学生年付（¥{ssot.summaryMetrics.studentAnnualCny}/年）、5 档按月重置月付（¥{ssot.summaryMetrics.minMonthlyCny} 至 ¥{ssot.summaryMetrics.maxMonthlyCny}）以及 4 档不按月清零的一次性买断流量包（¥{ssot.summaryMetrics.minOnetimeCny} 至 ¥688）。
+    </p>
+
+    <PromoActionBar
+      brandName={brand.name}
+      affiliateUrl={brand.affiliateUrl}
+      officialUrl={brand.officialUrl}
+      couponCode={brand.couponCode}
+      inviteCode={brand.inviteCode}
+      darkTheme={true}
+    />
+  </section>
+
+  <!-- Interactive Cycle Filter Tabs -->
+  <section class="jph-hqt-section" aria-label="10档SSOT方案分类筛选">
+    <div class="jph-section-head">
+      <div>
+        <h2>环球梯现售 10 档方案明细与单 GB 成本表</h2>
+        <p class="jph-section-sub">参考来源口径：{ssot.snapshotPeriod}。点击下方周期按钮可快速切换分组视图。</p>
+      </div>
+      <div class="jph-tab-row" role="tablist" aria-label="套餐周期切换">
+        <button type="button" class="jph-btn jph-btn-primary jph-tab-btn" data-cycle="all">全部 10 档</button>
+        <button type="button" class="jph-btn jph-btn-outline jph-tab-btn" data-cycle="monthly">月付 5 档</button>
+        <button type="button" class="jph-btn jph-btn-outline jph-tab-btn" data-cycle="annual">学生年付 1 档</button>
+        <button type="button" class="jph-btn jph-btn-outline jph-tab-btn" data-cycle="onetime">不限时 4 档</button>
+      </div>
+    </div>
+
+    <div class="jph-table-wrap">
+      <table class="jph-table" id="hqt-ssot-table">
+        <thead>
+          <tr>
+            <th>套餐名称</th>
+            <th>计费方式</th>
+            <th>参考价格</th>
+            <th>流量配额</th>
+            <th>折合单GB</th>
+            <th>重置规则与适用说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          {brand.plans.map((p) => (
+            <tr data-plan-cycle={p.cycle}>
+              <td><strong>{p.name}</strong></td>
+              <td><span class="jph-badge jph-badge-neutral">{p.cycleText}</span></td>
+              <td class="jph-mono"><strong>¥{p.priceCny}</strong></td>
+              <td class="jph-mono">{p.trafficGb} GB</td>
+              <td class="jph-mono">¥{p.unitCostCnyPerGb}/GB</td>
+              <td>{p.resetRule ?? p.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Three Subsections matching Footer Anchors -->
+  <section id="monthly-plans" class="jph-hqt-section">
+    <h2>一、五档月付梯度（¥{ssot.summaryMetrics.minMonthlyCny} 至 ¥{ssot.summaryMetrics.maxMonthlyCny}）</h2>
+    <div class="jph-grid-3">
+      {monthlyPlans.map((p) => (
+        <div class="jph-card">
+          <span class="jph-badge jph-badge-garnet">{p.cycleText}</span>
+          <h3 style="margin-top: 0.5rem;">{p.name}</h3>
+          <p class="jph-mono" style="font-size: 1.35rem; font-weight: 800; color: var(--jph-garnet); margin-bottom: 0.35rem;">
+            ¥{p.priceCny} <span style="font-size: 0.85rem; color: var(--jph-ink-muted);">/ {p.trafficGb}GB</span>
+          </p>
+          <p class="jph-mono" style="font-size: 0.84rem; color: var(--jph-teal);">单 GB 成本：¥{p.unitCostCnyPerGb}/GB</p>
+          <p style="font-size: 0.88rem; color: var(--jph-ink-2); margin-bottom: 0;">{p.note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="annual-student" class="jph-hqt-section">
+    <h2>二、环球学生套餐（¥{ssot.summaryMetrics.studentAnnualCny}/年 · 全年 720GB）</h2>
+    {annualPlans.map((p) => (
+      <div class="jph-card-warm">
+        <p style="margin: 0;">
+          <strong>{p.name}：</strong>参考价 <span class="jph-mono">¥{p.priceCny}/年</span>，每月重置
+          <span class="jph-mono">{p.trafficGb}GB</span>（全年合计 <span class="jph-mono">{p.effectiveTotalGb}GB</span>），折合月均仅
+          <span class="jph-mono">¥{p.monthlyEquivalentCny}</span>，单 GB 成本低至 <span class="jph-mono">¥{p.unitCostCnyPerGb}/GB</span>。适合每月刚性检索流量在 60GB 以内的长期预算型用户。
+        </p>
+      </div>
+    ))}
+  </section>
+
+  <section id="onetime-plans" class="jph-hqt-section">
+    <h2>三、四档一次性不限时流量包（备用与阶段性方案）</h2>
+    <div class="jph-grid-4">
+      {onetimePlans.map((p) => (
+        <div class="jph-card">
+          <span class="jph-badge jph-badge-brass">{p.cycleText}</span>
+          <h3 style="margin-top: 0.5rem;">{p.name}</h3>
+          <p class="jph-mono" style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.3rem;">
+            ¥{p.priceCny} / {p.trafficGb}GB
+          </p>
+          <p class="jph-mono" style="font-size: 0.82rem; color: var(--jph-ink-muted);">¥{p.unitCostCnyPerGb}/GB</p>
+          <p style="font-size: 0.85rem; color: var(--jph-ink-2); margin-bottom: 0;">{p.note}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="coupon-guide" class="jph-hqt-section jph-card">
+    <h2>四、优惠码 {ssot.sourceState.couponCode} 与注册核验说明</h2>
+    <p>
+      点击本站环球梯跳转按钮前往注册界面时，网址自带邀请识别参数 <code class="jph-mono">{ssot.sourceState.inviteCode}</code>；进入购买结算页面时，可输入公开优惠码 <code class="jph-mono">{ssot.sourceState.couponCode}</code> 核验当前套餐的实付折后金额。若与特定促销方案存在叠加限制，请一律以官方结算界面提示为准。
+    </p>
+  </section>
+
+  <FaqAccordion
+    faqs={brand.faqs}
+    title="环球梯 SSOT 专属问答（10 条）"
+    subtitle="与环球梯品牌档案页同源同步，答案全部围绕 10 档权威方案展开。"
+  />
+</BaseLayout>
+
+<style>
+  .jph-hqt-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .jph-hqt-section {
+    margin-top: 2rem;
+  }
+  .jph-tab-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const btns = Array.from(document.querySelectorAll('.jph-tab-btn'));
+    const rows = Array.from(document.querySelectorAll('#hqt-ssot-table tbody tr'));
+    if (!btns.length || !rows.length) return;
+    btns.forEach((btn) => {
+      btn.addEventListener('click', function () {
+        const cycle = btn.getAttribute('data-cycle') || 'all';
+        btns.forEach((b) => {
+          b.classList.remove('jph-btn-primary');
+          b.classList.add('jph-btn-outline');
+        });
+        btn.classList.remove('jph-btn-outline');
+        btn.classList.add('jph-btn-primary');
+        rows.forEach((r) => {
+          const rc = r.getAttribute('data-plan-cycle');
+          r.hidden = cycle !== 'all' && rc !== cycle;
+        });
+      });
+    });
+  })();
+</script>

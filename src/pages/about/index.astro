@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSiteMetrics, SITE_NAME, SITE_URL } from '../../lib/data';
+
+const metrics = getSiteMetrics();
+---
+
+<BaseLayout
+  title={`关于${SITE_NAME} | 平台定位与品牌档案索引宗旨`}
+  description={`了解${SITE_NAME}（${SITE_URL}）的定位宗旨：聚焦2027机场推荐排行、20家现役核心品牌档案、78档参考套餐单GB成本核算及商业透明原则。`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '关于本站', url: '/about/' },
+  ]}
+>
+  <article class="prose jph-card">
+    <h1>关于 {SITE_NAME}</h1>
+    <p>
+      <strong>{SITE_NAME}</strong>（正式访问域名：<span class="jph-mono">{SITE_URL}/</span>）是一个面向中文用户的独立机场推荐、品牌档案索引与套餐性价比精算站点。我们致力于消除“夸大测速数字、混用过时优惠码、模糊周期限制”等选型困扰，把复杂零散的品牌参数整理为可核验、可对比的透明结构化指南。
+    </p>
+
+    <h2>本站核心业务板块</h2>
+    <ul>
+      <li><strong>持久化机场排行榜</strong>：覆盖 {metrics.brandCount} 家现役核心机场，坚持统一数据源输出。</li>
+      <li><strong>独立品牌档案与 10 条专属 FAQ</strong>：每家品牌均设有独立页，记录邀请码、公开优惠码、协议支持与 {metrics.planCount} 档参考方案。</li>
+      <li><strong>环球梯第 1 名 SSOT 专题</strong>：单一权威来源维护 10 档现售套餐与单位流量核算，严格杜绝已停售旧方案混入。</li>
+      <li><strong>200 篇原创内容矩阵</strong>：已完成 6 大批次、11 大主题集群共 200 篇原创指南及 2,225 条独立问答，服务从初学者到开发者的选型需求。</li>
+    </ul>
+
+    <h2>信息透明边界</h2>
+    <p>
+      本站并非任何一家机场服务的运营主体，不直接提供代理节点传输或收款服务。站内部分跳转入口包含推广参数，详情请参阅<a href="/disclosure/">商业推广与佣金披露</a>及<a href="/methodology/">评测与核验口径</a>。
+    </p>
+  </article>
+</BaseLayout>

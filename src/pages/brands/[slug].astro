@@ -1,0 +1,309 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PromoActionBar from '../../components/PromoActionBar.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { getPublishedArticles, getRankedBrands, type RankedBrand } from '../../lib/data';
+import { buildFaqJsonLd } from '../../lib/seo';
+
+export function getStaticPaths() {
+  const brands = getRankedBrands();
+  return brands.map((brand, idx) => ({
+    params: { slug: brand.slug },
+    props: {
+      brand,
+      prevBrand: idx > 0 ? brands[idx - 1] : null,
+      nextBrand: idx < brands.length - 1 ? brands[idx + 1] : null,
+    },
+  }));
+}
+
+interface Props {
+  brand: RankedBrand;
+  prevBrand: RankedBrand | null;
+  nextBrand: RankedBrand | null;
+}
+
+const { brand, prevBrand, nextBrand } = Astro.props;
+const faqSchema = buildFaqJsonLd(brand.faqs);
+const brandArticles = getPublishedArticles().filter(
+  (a) => a.primaryBrandSlug === brand.slug || a.relatedBrandSlugs.includes(brand.slug)
+);
+---
+
+<BaseLayout
+  title={`${brand.name}评测与套餐档案（第${brand.rank}名）`}
+  description={`${brand.name}在机场排行2027位居第${brand.rank}名，采用${brand.lineType}与${brand.protocols.join('/')}协议，收录${brand.plans.length}档归档参考套餐、单GB成本折算与${brand.faqs.length}条独立FAQ。`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '20家品牌', url: '/brands/' },
+    { name: brand.name, url: `/brands/${brand.slug}/` },
+  ]}
+  schemas={[faqSchema]}
+>
+  <article class="prose">
+    <header class="jph-card jph-brand-hero">
+      <div class="jph-bh-top">
+        <span class="jph-rank-pill jph-mono">总榜第 {String(brand.rank).padStart(2, '0')} 名</span>
+        <span class="jph-badge jph-badge-garnet">{brand.lockLabel}</span>
+        <span class="jph-badge jph-badge-teal">{brand.lineType}</span>
+        <span class="jph-badge jph-badge-neutral jph-mono">{brand.protocols.join(' / ')}</span>
+      </div>
+
+      <h1>{brand.name}（{brand.englishCode}）品牌档案与套餐精算</h1>
+
+      <div class="answer-first-box">
+        <p><strong>核心摘要：</strong>{brand.summary}</p>
+      </div>
+
+      <PromoActionBar
+        brandName={brand.name}
+        affiliateUrl={brand.affiliateUrl}
+        officialUrl={brand.officialUrl}
+        couponCode={brand.couponCode}
+        inviteCode={brand.inviteCode}
+      />
+
+      {brand.rank === 1 && (
+        <p style="margin-top: 0.75rem; margin-bottom: 0;">
+          <a href="/huanqiuti/" class="jph-btn jph-btn-outline">进入环球梯 10 档 SSOT 深度专题页 →</a>
+        </p>
+      )}
+    </header>
+
+    <!-- Key Specs & Fit -->
+    <section class="jph-grid-2 jph-brand-details">
+      <div class="jph-card">
+        <h2>档案核心亮点</h2>
+        <ul class="jph-bullet-list">
+          {brand.highlights.map((h) => (
+            <li>{h}</li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="jph-card-warm">
+        <h2>购买核对与适配建议</h2>
+        <ul class="jph-bullet-list">
+          {brand.buyingNotes.map((n) => (
+            <li>{n}</li>
+          ))}
+        </ul>
+        <div class="jph-fit-tags">
+          {brand.fitScenarios.map((sc) => (
+            <span class="jph-badge jph-badge-neutral">{sc}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Active Archived Reference Plans -->
+    <section class="jph-brand-plans" aria-label={`${brand.name} 归档参考套餐表`}>
+      <div class="jph-section-head">
+        <div>
+          <h2>{brand.name} 历史采样套餐汇总表（共 {brand.plans.length} 项）</h2>
+          <p class="jph-section-sub">
+            核对批次：{brand.snapshotDate}。单 GB 开销按对应周期的总额度自动除算，下单实付请以收银台实时显示为准。
+          </p>
+        </div>
+        <a href="/compare/" class="jph-btn jph-btn-outline">进入横向精算器</a>
+      </div>
+
+      <div class="jph-table-wrap">
+        <table class="jph-table">
+          <thead>
+            <tr>
+              <th>档位称谓</th>
+              <th>续费模式</th>
+              <th>采样标价</th>
+              <th>配额额度</th>
+              <th>期内总容量</th>
+              <th>单位流量成本</th>
+              <th>清零及适配提示</th>
+            </tr>
+          </thead>
+          <tbody>
+            {brand.plans.map((p) => (
+              <tr>
+                <td><strong>{p.name}</strong></td>
+                <td><span class="jph-badge jph-badge-neutral">{p.cycleText}</span></td>
+                <td class="jph-mono"><strong>¥{p.priceCny}</strong></td>
+                <td class="jph-mono">{p.trafficGb} GB</td>
+                <td class="jph-mono">{p.effectiveTotalGb} GB</td>
+                <td class="jph-mono">¥{p.unitCostCnyPerGb}/GB</td>
+                <td>{p.note}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Brand Original Parameters Ledger -->
+    <section class="jph-card-warm jph-params-box" aria-label="原始核验参数核对">
+      <h2>核验参数对照栏</h2>
+      <dl class="jph-params-grid">
+        <div>
+          <dt>服务商称谓</dt>
+          <dd>{brand.name}</dd>
+        </div>
+        <div>
+          <dt>排位属性归类</dt>
+          <dd class="jph-mono">第{brand.rank}位 · {brand.lockLabel}</dd>
+        </div>
+        <div>
+          <dt>传输协议支持</dt>
+          <dd class="jph-mono">{brand.protocols.join(' / ')}</dd>
+        </div>
+        <div>
+          <dt>通道类型描述</dt>
+          <dd>{brand.lineType}</dd>
+        </div>
+        <div>
+          <dt>绑定邀请字符</dt>
+          <dd class="jph-mono">{brand.inviteCode}</dd>
+        </div>
+        <div>
+          <dt>结算可用折扣码</dt>
+          <dd class="jph-mono">{brand.couponCode ?? '面板直接结算（无公开码）'}</dd>
+        </div>
+        {brand.officialUrl && (
+          <div>
+            <dt>独立主域入口</dt>
+            <dd class="jph-mono jph-break">{brand.officialUrl}</dd>
+          </div>
+        )}
+        <div>
+          <dt>完整带参直达址</dt>
+          <dd class="jph-mono jph-break">{brand.affiliateUrl}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <!-- Brand FAQs (10 independent Q&As + 1:1 JSON-LD) -->
+    <FaqAccordion
+      faqs={brand.faqs}
+      title={`${brand.name} 决策问答集（共 ${brand.faqs.length} 问）`}
+      subtitle={`围绕${brand.name}方案梯度、折扣口令、协议适配及结算边界展开解析。`}
+    />
+
+    {brandArticles.length > 0 && (
+      <section style="margin-top: 1.75rem;" aria-label={`${brand.name} 相关专题文章`}>
+        <h2>{brand.name} 关联深度专题文章</h2>
+        <div class="jph-grid-2">
+          {brandArticles.map((ba) => (
+            <a href={`/articles/${ba.slug}/`} class="jph-card" style="display: flex; flex-direction: column; gap: 0.35rem;">
+              <span class="jph-badge jph-badge-garnet" style="width: fit-content;">{ba.clusterLabel}</span>
+              <strong style="color: var(--jph-ink);">{ba.title}</strong>
+              <span style="font-size: 0.84rem; color: var(--jph-ink-muted);">{ba.description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+
+    <!-- Prev / Next Brand Navigation -->
+    <nav class="jph-prev-next" aria-label="相邻顺位品牌切换">
+      {prevBrand ? (
+        <a href={`/brands/${prevBrand.slug}/`} class="jph-card jph-pn-card">
+          <span class="jph-pn-dir">← 上一位（第{prevBrand.rank}名）</span>
+          <strong>{prevBrand.name}</strong>
+        </a>
+      ) : (
+        <div />
+      )}
+      {nextBrand ? (
+        <a href={`/brands/${nextBrand.slug}/`} class="jph-card jph-pn-card is-next">
+          <span class="jph-pn-dir">下一位（第{nextBrand.rank}名）→</span>
+          <strong>{nextBrand.name}</strong>
+        </a>
+      ) : (
+        <div />
+      )}
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  .jph-brand-hero h1 {
+    font-size: clamp(1.45rem, 2.8vw, 2.05rem);
+    margin-top: 0.75rem;
+  }
+  .jph-bh-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .jph-rank-pill {
+    background: var(--jph-ink);
+    color: #FCD34D;
+    font-weight: 700;
+    font-size: 0.84rem;
+    padding: 0.24rem 0.65rem;
+    border-radius: 4px;
+  }
+  .jph-brand-details,
+  .jph-brand-plans,
+  .jph-params-box {
+    margin-top: 1.75rem;
+  }
+  .jph-bullet-list {
+    margin: 0;
+    padding-left: 1.2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    color: var(--jph-ink-2);
+    font-size: 0.94rem;
+  }
+  .jph-fit-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-top: 1rem;
+  }
+  .jph-params-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin: 0;
+  }
+  .jph-params-grid dt {
+    font-size: 0.78rem;
+    color: var(--jph-ink-muted);
+  }
+  .jph-params-grid dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--jph-ink);
+  }
+  .jph-prev-next {
+    margin-top: 2rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .jph-pn-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--jph-ink);
+  }
+  .jph-pn-card.is-next {
+    text-align: right;
+  }
+  .jph-pn-dir {
+    font-size: 0.8rem;
+    color: var(--jph-ink-muted);
+  }
+  @media (max-width: 680px) {
+    .jph-params-grid,
+    .jph-prev-next {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .jph-pn-card.is-next {
+      text-align: left;
+    }
+  }
+</style>

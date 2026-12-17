@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion from '../../components/FaqAccordion.astro';
+import { getFaqCenterItems, getRankedBrands, getSiteMetrics } from '../../lib/data';
+import { buildFaqJsonLd } from '../../lib/seo';
+
+const centerFaqs = getFaqCenterItems();
+const brands = getRankedBrands();
+const metrics = getSiteMetrics();
+const faqSchema = buildFaqJsonLd(centerFaqs);
+---
+
+<BaseLayout
+  title="全站 FAQ 问答中心 | 机场选购、计费与客户端常识解答"
+  description={`机场排行2027 FAQ 问答中心：覆盖计费周期、单GB成本核算、VLESS/Trojan协议兼容、订阅安全与20家品牌专属问答入口（全站累计${metrics.totalFaqs}条问答）。`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: 'FAQ 中心', url: '/faq/' },
+  ]}
+  schemas={[faqSchema]}
+>
+  <header>
+    <span class="jph-badge jph-badge-teal jph-mono">全站现役问答总量：{metrics.totalFaqs} 条（均 ≥50 汉字）</span>
+    <h1 style="margin-top: 0.6rem;">机场排行2027 FAQ 问答中心</h1>
+    <div class="answer-first-box">
+      <p>
+        <strong>问答覆盖说明：</strong>本页面汇集 {centerFaqs.length} 条通用选型与网络配置高频解答（与首页 10 条概览问答及 20 家品牌档案各自 10 条专属问答均不重复），并在下方提供全站 20 家品牌的专属问答直达目录。
+      </p>
+    </div>
+  </header>
+
+  <FaqAccordion
+    faqs={centerFaqs}
+    title="通用选型、计费模型与协议排查问答"
+    subtitle="涵盖月付/年付/不限时区别、防流量偷跑、订阅安全与协议兼容性。"
+  />
+
+  <section style="margin-top: 2.5rem;" aria-label="20家品牌专属FAQ索引">
+    <div class="jph-section-head">
+      <div>
+        <h2>20 家核心机场品牌专属 FAQ 索引（各 10 条，合计 {metrics.brandFaqTotal} 条）</h2>
+        <p class="jph-section-sub">每家品牌档案页底部均配有围绕其真实套餐与优惠码定制的 10 条专属问答。</p>
+      </div>
+    </div>
+
+    <div class="jph-grid-4">
+      {brands.map((b) => (
+        <a href={`/brands/${b.slug}/`} class="jph-card jph-faq-brand-link">
+          <span class="jph-mono" style="font-size: 0.8rem; color: var(--jph-garnet); font-weight: 700;">
+            #{String(b.rank).padStart(2, '0')} · {b.faqs.length} 条问答
+          </span>
+          <strong style="font-size: 1.05rem; color: var(--jph-ink);">{b.name} FAQ</strong>
+          <span style="font-size: 0.8rem; color: var(--jph-ink-muted);">{b.faqs[0]?.question}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .jph-faq-brand-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.9rem 1rem;
+  }
+  .jph-faq-brand-link:hover {
+    border-color: var(--jph-garnet);
+    box-shadow: var(--jph-shadow-sm);
+  }
+</style>

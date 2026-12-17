@@ -1,0 +1,5 @@
+# Canonical normalization & legacy alias protection for jichangpaihang2027.blog
+/index.html / 301
+/ranking/ /bangdan/ 301
+/rankings/ /bangdan/ 301
+/huanqiuti-ssot/ /huanqiuti/ 301

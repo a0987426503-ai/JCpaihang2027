@@ -1,0 +1,141 @@
+{
+  "brandSlug": "huanqiuti",
+  "brandName": "环球梯",
+  "rankRule": "fixed_rank_1",
+  "fixedRank": 1,
+  "snapshotPeriod": "2026-12",
+  "sourceState": {
+    "officialUrl": null,
+    "affiliateUrl": "https://123pps01.huanqiutiaff.com/#/?code=j5VBUvw0",
+    "inviteCode": "j5VBUvw0",
+    "couponCode": "HQ66",
+    "lineType": "IEPL 物理专线",
+    "protocols": [
+      "VLESS"
+    ]
+  },
+  "summaryMetrics": {
+    "totalActivePlans": 10,
+    "minMonthlyCny": 19,
+    "minMonthlyTrafficGb": 110,
+    "maxMonthlyCny": 128,
+    "maxMonthlyTrafficGb": 1200,
+    "studentAnnualCny": 96,
+    "studentMonthlyTrafficGb": 60,
+    "minOnetimeCny": 39,
+    "minOnetimeTrafficGb": 30
+  },
+  "activePlans": [
+    {
+      "id": "hqt-student-annual",
+      "name": "环球学生套餐",
+      "cycle": "annual",
+      "cycleLabel": "年付",
+      "priceCny": 96,
+      "trafficGb": 60,
+      "annualTotalGb": 720,
+      "resetRule": "一年期学生专享 · 每月发放 60GB（全年合共 720GB，折月均 ¥8.00）",
+      "note": "适合预算明确、每月轻中度使用的长期订阅用户",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-lite-monthly",
+      "name": "环球轻享",
+      "cycle": "monthly",
+      "cycleLabel": "月付",
+      "priceCny": 19,
+      "trafficGb": 110,
+      "resetRule": "按月计费周期 · 每月清零重置 110GB",
+      "note": "现售月付入门档，兼顾低门槛试用与日常网页科研需求",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-cruise-monthly",
+      "name": "环球畅游",
+      "cycle": "monthly",
+      "cycleLabel": "月付",
+      "priceCny": 39,
+      "trafficGb": 280,
+      "resetRule": "按月计费周期 · 每月清零重置 280GB",
+      "note": "中度主力档，单 GB 成本较入门月付档明显下降",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-plus-monthly",
+      "name": "环球进阶",
+      "cycle": "monthly",
+      "cycleLabel": "月付",
+      "priceCny": 52,
+      "trafficGb": 420,
+      "resetRule": "按月计费周期 · 每月清零重置 420GB",
+      "note": "适合多设备同步在线与高频资料同步场景",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-pro-monthly",
+      "name": "环球尊享",
+      "cycle": "monthly",
+      "cycleLabel": "月付",
+      "priceCny": 69,
+      "trafficGb": 600,
+      "resetRule": "按月计费周期 · 每月清零重置 600GB",
+      "note": "重度流量档位，折合每 GB 约 11.5 分人民币",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-geek-monthly",
+      "name": "环球极客",
+      "cycle": "monthly",
+      "cycleLabel": "月付",
+      "priceCny": 128,
+      "trafficGb": 1200,
+      "resetRule": "按月计费周期 · 每月清零重置 1200GB",
+      "note": "月付序列单 GB 成本最低的旗舰大流量档位",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-backup-onetime",
+      "name": "环球备用包",
+      "cycle": "onetime",
+      "cycleLabel": "一次性不限时",
+      "priceCny": 39,
+      "trafficGb": 30,
+      "resetRule": "单次买断 30GB 流量包 · 跨月跨年长期留存",
+      "note": "适合低频应急备用与副线冗余配置",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-travel-onetime",
+      "name": "环球随行包",
+      "cycle": "onetime",
+      "cycleLabel": "一次性不限时",
+      "priceCny": 99,
+      "trafficGb": 80,
+      "resetRule": "单次买断 80GB 流量包 · 跨月跨年长期留存",
+      "note": "适合差旅阶段性连接或跨设备弹性补充流量",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-flex-onetime",
+      "name": "环球灵活包",
+      "cycle": "onetime",
+      "cycleLabel": "一次性不限时",
+      "priceCny": 299,
+      "trafficGb": 400,
+      "resetRule": "单次买断 400GB 流量包 · 跨月跨年长期留存",
+      "note": "中大容量按需消费档，避免月度未用完流量浪费",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    },
+    {
+      "id": "hqt-mega-onetime",
+      "name": "环球海量包",
+      "cycle": "onetime",
+      "cycleLabel": "一次性不限时",
+      "priceCny": 688,
+      "trafficGb": 1000,
+      "resetRule": "单次买断 1000GB 流量包 · 跨月跨年长期留存",
+      "note": "大容量一次性不限时方案，单 GB 成本约 ¥0.688",
+      "referenceSource": "最新 SSOT 核验版本（2026年12月）"
+    }
+  ]
+}

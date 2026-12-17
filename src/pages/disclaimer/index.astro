@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE_NAME } from '../../lib/data';
+---
+
+<BaseLayout
+  title={`服务免责声明 | ${SITE_NAME}`}
+  description={`关于 ${SITE_NAME} 收录的机场品牌参考套餐价格、线路属性说明、网络工具科普边界与第三方服务风险免责声明。`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '免责声明', url: '/disclaimer/' },
+  ]}
+>
+  <article class="prose jph-card">
+    <h1>服务免责声明</h1>
+    <ul>
+      <li><strong>信息参考性质：</strong>本站所展示的 20 家机场品牌资料、78 档参考套餐价格、重置规则及协议兼容性说明均依据 2026-12 归档核验资料整理，旨在提供选购决策参考，不构成任何形式的服务质量担保、退款承诺或长期稳定性背书。</li>
+      <li><strong>实付以官网为准：</strong>第三方服务商有权随时调整套餐定价、月度流量额度、节点列表、优惠码有效性及服务条款。任何付款操作前，请务必亲自核对目标品牌官方结账页的实时提示。</li>
+      <li><strong>合法合规使用：</strong>本站提供的客户端配置教程与协议技术科普仅用于合法学术研究、跨境办公协作、开发工具访问及网络技术原理探讨。请读者严格遵守所在国家与地区的法律法规。</li>
+      <li><strong>风险自主承担：</strong>机场属于动态变化较强的网络代理服务领域，建议新用户始终遵循“月付先行验证、切勿一次性锁定过长周期、重要账号开启二次验证”的风险控制常识。</li>
+    </ul>
+  </article>
+</BaseLayout>

@@ -1,0 +1,225 @@
+---
+import { getHuanyutiSsot, getRankedBrands, getSiteMetrics, AFFILIATE_DISCLOSURE, SITE_NAME } from '../lib/data';
+
+const brands = getRankedBrands();
+const topBrands = brands.slice(0, 9);
+const ssot = getHuanyutiSsot();
+const metrics = getSiteMetrics();
+---
+
+<footer class="jph-footer" aria-label="全站导航与声明页脚">
+  <div class="jph-container">
+    <div class="jph-footer-grid">
+      <!-- 1. 品牌定位与平台简介 -->
+      <section class="jph-footer-sec jph-footer-brand">
+        <div class="jph-footer-logo-row">
+          <svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+            <rect width="48" height="48" rx="12" fill="#292524" />
+            <rect x="3" y="3" width="42" height="42" rx="10" stroke="#F59E0B" stroke-opacity="0.45" stroke-width="1.5" />
+            <path d="M12 34V24H18V34H12Z" fill="#D97706" />
+            <path d="M21 34V17H27V34H21Z" fill="#FB7185" />
+            <path d="M30 34V11H36V34H30Z" fill="#F59E0B" />
+            <path d="M11 36.5H37" stroke="#FAF8F5" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <div>
+            <h2 class="jph-footer-site-title">{SITE_NAME}</h2>
+            <p class="jph-footer-domain jph-mono">https://jichangpaihang2027.blog/</p>
+          </div>
+        </div>
+        <p class="jph-footer-desc">
+          专注中文机场推荐排行榜、{metrics.brandCount}家核心机场独立档案、{metrics.planCount}档参考套餐单GB成本精算与代理客户端选购指南，帮助用户以可核验的参数完成理性消费决策。
+        </p>
+        <p class="jph-footer-note">{AFFILIATE_DISCLOSURE}</p>
+      </section>
+
+      <!-- 2. 2027 机场排行榜单 (统一读取 rankings.lock.json) -->
+      <section class="jph-footer-sec">
+        <h3 class="jph-footer-heading">机场排行榜单</h3>
+        <ul class="jph-footer-list">
+          <li><a href="/bangdan/">2027 机场推荐完整总榜</a></li>
+          <li><a href="/brands/">20家核心品牌档案库</a></li>
+          {topBrands.slice(0, 6).map((b) => (
+            <li>
+              <a href={`/brands/${b.slug}/`}>
+                第{b.rank}名 · {b.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <!-- 3. 环球梯一号专题中心 (统一读取 huanqiuti-ssot.json) -->
+      <section class="jph-footer-sec">
+        <h3 class="jph-footer-heading">环球梯一号专题</h3>
+        <ul class="jph-footer-list">
+          <li><a href="/huanqiuti/">环球梯 10 档 SSOT 总览</a></li>
+          <li><a href="/brands/huanqiuti/">环球梯品牌深度档案</a></li>
+          <li><a href="/huanqiuti/#monthly-plans">月付 ¥{ssot.summaryMetrics.minMonthlyCny}/{ssot.summaryMetrics.minMonthlyTrafficGb}GB 起</a></li>
+          <li><a href="/huanqiuti/#annual-student">学生年付 ¥{ssot.summaryMetrics.studentAnnualCny}/年</a></li>
+          <li><a href="/huanqiuti/#onetime-plans">四档不限时流量包精算</a></li>
+          <li><a href="/huanqiuti/#coupon-guide">优惠码 {ssot.sourceState.couponCode} 核验指南</a></li>
+        </ul>
+      </section>
+
+      <!-- 4. 评测与横向对比中心 -->
+      <section class="jph-footer-sec">
+        <h3 class="jph-footer-heading">评测与对比工具</h3>
+        <ul class="jph-footer-list">
+          <li><a href="/reviews/">机场评测中心</a></li>
+          <li><a href="/compare/">双品牌横向对比矩阵</a></li>
+          <li><a href="/compare/#plan-calculator">{metrics.planCount}档套餐单GB成本筛查</a></li>
+          <li><a href={`/brands/${topBrands[6].slug}/`}>第7名 · {topBrands[6].name}档案</a></li>
+          <li><a href={`/brands/${topBrands[7].slug}/`}>第8名 · {topBrands[7].name}档案</a></li>
+          <li><a href={`/brands/${topBrands[8].slug}/`}>第9名 · {topBrands[8].name}档案</a></li>
+        </ul>
+      </section>
+
+      <!-- 5. 协议、线路与客户端指南 -->
+      <section class="jph-footer-sec">
+        <h3 class="jph-footer-heading">协议与指南专题</h3>
+        <ul class="jph-footer-list">
+          <li><a href="/articles/#cluster-client_guide">客户端配置（Clash/小火箭）</a></li>
+          <li><a href="/articles/#cluster-tech_protocol">VLESS 与 Trojan 协议百科</a></li>
+          <li><a href="/articles/#cluster-pricing_guide">月付、年付与不限时算账</a></li>
+          <li><a href="/articles/#cluster-scenario_guide">AI开发与跨境办公选型</a></li>
+          <li><a href="/articles/#cluster-risk_safety">跑路避坑与订阅Token安全</a></li>
+          <li><a href="/methodology/">本站评测与核验方法论</a></li>
+        </ul>
+      </section>
+
+      <!-- 6. 内容与合规服务中心 -->
+      <section class="jph-footer-sec">
+        <h3 class="jph-footer-heading">内容与服务中心</h3>
+        <ul class="jph-footer-list">
+          <li><a href="/articles/">200篇原创文章检索中心</a></li>
+          <li><a href="/faq/">全站 FAQ 问答中心（{metrics.totalFaqs}条）</a></li>
+          <li><a href="/about/">关于机场排行2027</a></li>
+          <li><a href="/disclosure/">商业推广与佣金披露</a></li>
+          <li><a href="/privacy/">隐私与数据处理政策</a></li>
+          <li><a href="/disclaimer/">服务免责声明</a></li>
+          <li><a href="/contact/">联系与勘误反馈</a></li>
+        </ul>
+      </section>
+
+      <!-- 7. 排序口径与版权声明 -->
+      <section class="jph-footer-sec jph-footer-legal">
+        <h3 class="jph-footer-heading">排序口径与版权声明</h3>
+        <p class="jph-footer-legal-text">
+          本站永久固定第1名环球梯、第2名大佬云、第3名云界线、第7名闪跃、第8名极连云、第9名光速云，第4–6名及第10–20名均已持久化锁定。商业推荐排序与实际测速结论严格区分呈现，套餐价格均注明归档口径，请以品牌结账页实时显示为准。
+        </p>
+        <p class="jph-footer-copy">
+          &copy; 2027 {SITE_NAME} · 保留所有权利 · 仅提供网络工具科普与公开品牌资料索引服务。
+        </p>
+      </section>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .jph-footer {
+    background: var(--jph-surface-dark);
+    color: var(--jph-ink-invert-muted);
+    border-top: 4px solid var(--jph-garnet);
+    padding-block: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 3vw, 2.25rem);
+    font-size: 0.88rem;
+  }
+  .jph-footer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.75rem 1.35rem;
+  }
+  .jph-footer-brand {
+    grid-column: span 2;
+    background: var(--jph-surface-dark-2);
+    border: 1px solid var(--jph-border-dark);
+    border-radius: var(--jph-radius-md);
+    padding: 1.15rem;
+  }
+  .jph-footer-legal {
+    grid-column: span 2;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--jph-border-dark);
+    border-radius: var(--jph-radius-md);
+    padding: 1.15rem;
+  }
+  .jph-footer-logo-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+  .jph-footer-site-title {
+    font-family: var(--jph-font-serif);
+    font-size: 1.1rem;
+    color: #FFFFFF;
+    margin: 0;
+  }
+  .jph-footer-domain {
+    font-size: 0.75rem;
+    color: #FCD34D;
+    margin: 0.15rem 0 0;
+  }
+  .jph-footer-desc,
+  .jph-footer-legal-text {
+    color: var(--jph-ink-invert-muted);
+    font-size: 0.84rem;
+    line-height: 1.6;
+    margin: 0 0 0.65rem;
+  }
+  .jph-footer-note {
+    color: #FDA4AF;
+    font-size: 0.8rem;
+    margin: 0;
+  }
+  .jph-footer-copy {
+    color: #A8A29E;
+    font-size: 0.8rem;
+    margin: 0;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--jph-border-dark);
+  }
+  .jph-footer-heading {
+    font-family: var(--jph-font-serif);
+    font-size: 0.98rem;
+    color: #FFFFFF;
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--jph-border-dark);
+  }
+  .jph-footer-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+  .jph-footer-list a {
+    color: var(--jph-ink-invert-muted);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    display: inline-block;
+    padding-block: 0.1rem;
+  }
+  .jph-footer-list a:hover {
+    color: #FCD34D;
+  }
+  @media (max-width: 1024px) {
+    .jph-footer-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .jph-footer-brand,
+    .jph-footer-legal {
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 600px) {
+    .jph-footer-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .jph-footer-brand,
+    .jph-footer-legal {
+      grid-column: span 1;
+    }
+  }
+</style>

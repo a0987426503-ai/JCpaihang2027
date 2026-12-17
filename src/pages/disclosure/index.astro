@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { AFFILIATE_DISCLOSURE, SITE_NAME } from '../../lib/data';
+---
+
+<BaseLayout
+  title={`商业推广与联盟佣金披露 | ${SITE_NAME}`}
+  description={`${SITE_NAME} 商业推广关系透明声明：解释站内推广链接属性、佣金机制、独立官网区分规则及不加价原则。`}
+  breadcrumbs={[
+    { name: '首页', url: '/' },
+    { name: '商业推广披露', url: '/disclosure/' },
+  ]}
+>
+  <article class="prose jph-card">
+    <h1>商业推广与联盟佣金披露</h1>
+    <p>
+      {SITE_NAME} 是一座面向中文读者的独立机场推荐与套餐成本索引站。为了保障 20 家核心机场档案、78 档参考方案数据库以及 200 篇原创指南的持续维护与免费阅读，本站加入了部分服务商提供的合作伙伴推广计划，现就相关商业边界作如下清晰交代：
+    </p>
+    <ul>
+      <li><strong>醒目邻近提示：</strong>凡涉及带有推广参数的直达外链或注册按钮，页面邻近位置均会明确标出“{AFFILIATE_DISCLOSURE}”。</li>
+      <li><strong>外链规范属性：</strong>全部商业跳转链接均按搜索引擎透明规范配置外链标识（包含 nofollow 与 sponsored 等商业属性标记），避免将推广链接伪装成自然编辑推荐。</li>
+      <li><strong>完整参数留存：</strong>本站一字不改保留品牌方提供的原始邀请参数与公开优惠码，绝不通过隐蔽跳转剥夺访客本应享受的折扣权益。</li>
+      <li><strong>零加价承诺：</strong>点击本站外链完成注册与下单并不会提高您的消费单价，是否选购任何付费方案完全由读者自行衡量决定。</li>
+      <li><strong>官网与推广分栏：</strong>若某品牌同时提供独立无参官网（如光速云）及推广注册通道，本站分字段各自展示，绝不把推广域冒充品牌独立官网。</li>
+      <li><strong>排序与评测区隔：</strong>商业推荐顺位依据站点固定排序规则生成，绝不冒充独立测速实验室评分或客观性能榜单。</li>
+    </ul>
+  </article>
+</BaseLayout>

@@ -1,0 +1,128 @@
+{
+  "site": "https://jichangpaihang2027.blog/",
+  "generatedAt": "2026-12-17T01:00:00+08:00",
+  "persistedOnce": true,
+  "policyNote": "第1名环球梯、第2名大佬云、第3名云界线、第7名闪跃、第8名极连云、第9名光速云永久固定；第4-6名仅在神行加速/榴莲云/闪电鼠之间一次随机并持久化；第10-20名对其余11家一次随机并持久化。",
+  "rankings": [
+    {
+      "rank": 1,
+      "name": "环球梯",
+      "slug": "huanqiuti",
+      "lockRule": "fixed_rank_1"
+    },
+    {
+      "rank": 2,
+      "name": "大佬云",
+      "slug": "dalaoyun",
+      "lockRule": "fixed_rank_2"
+    },
+    {
+      "rank": 3,
+      "name": "云界线",
+      "slug": "yunjixiexian",
+      "lockRule": "fixed_rank_3"
+    },
+    {
+      "rank": 4,
+      "name": "榴莲云",
+      "slug": "liulianyun",
+      "lockRule": "persisted_random_4_to_6"
+    },
+    {
+      "rank": 5,
+      "name": "神行加速",
+      "slug": "shenxingjiasu",
+      "lockRule": "persisted_random_4_to_6"
+    },
+    {
+      "rank": 6,
+      "name": "闪电鼠",
+      "slug": "shandianshu",
+      "lockRule": "persisted_random_4_to_6"
+    },
+    {
+      "rank": 7,
+      "name": "闪跃",
+      "slug": "shanyue",
+      "lockRule": "fixed_rank_7"
+    },
+    {
+      "rank": 8,
+      "name": "极连云",
+      "slug": "jilianyun",
+      "lockRule": "fixed_rank_8"
+    },
+    {
+      "rank": 9,
+      "name": "光速云",
+      "slug": "guangsuyun",
+      "lockRule": "fixed_rank_9"
+    },
+    {
+      "rank": 10,
+      "name": "光年梯",
+      "slug": "guangnianti",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 11,
+      "name": "灵动云",
+      "slug": "lingdongyun",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 12,
+      "name": "隐形人",
+      "slug": "yinxingren",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 13,
+      "name": "浪网",
+      "slug": "langwang",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 14,
+      "name": "梯子云",
+      "slug": "tiziyun",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 15,
+      "name": "可信云",
+      "slug": "kexinyun",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 16,
+      "name": "速界",
+      "slug": "sujie",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 17,
+      "name": "边缘节点",
+      "slug": "bianyuanjiedian",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 18,
+      "name": "快狸",
+      "slug": "kuaili",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 19,
+      "name": "飞V",
+      "slug": "feiv",
+      "lockRule": "persisted_random_10_to_20"
+    },
+    {
+      "rank": 20,
+      "name": "暮光加速",
+      "slug": "muguangjiasu",
+      "lockRule": "persisted_random_10_to_20"
+    }
+  ]
+}

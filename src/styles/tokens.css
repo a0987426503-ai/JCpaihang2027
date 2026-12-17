@@ -1,0 +1,47 @@
+:root {
+  /* 机场排行2027 (jichangpaihang2027.blog) — Editorial Sand Ledger & Garnet-Brass Site DNA */
+  --jph-canvas: #F9F7F3;
+  --jph-canvas-alt: #F1ECE4;
+  --jph-surface: #FFFFFF;
+  --jph-surface-warm: #FCFBF8;
+  --jph-surface-dark: #1C1917;
+  --jph-surface-dark-2: #292524;
+
+  --jph-ink: #1C1917;
+  --jph-ink-2: #44403C;
+  --jph-ink-muted: #6E665F;
+  --jph-ink-invert: #FAF8F5;
+  --jph-ink-invert-muted: #D6D3D1;
+
+  --jph-border: #E5DDD2;
+  --jph-border-strong: #CFC4B4;
+  --jph-border-dark: #3F3A36;
+
+  /* Brand Accents: Garnet Crimson + Imperial Brass + Jade Teal */
+  --jph-garnet: #9F1239;
+  --jph-garnet-hover: #881337;
+  --jph-garnet-soft: #FFF1F2;
+  --jph-garnet-border: #FECDD3;
+
+  --jph-brass: #B45309;
+  --jph-brass-bright: #D97706;
+  --jph-brass-soft: #FEF3C7;
+  --jph-brass-border: #FDE68A;
+
+  --jph-teal: #0F766E;
+  --jph-teal-soft: #F0FDFA;
+  --jph-teal-border: #99F6E4;
+
+  --jph-font-serif: "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+  --jph-font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  --jph-font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  --jph-container: 1220px;
+  --jph-gutter: clamp(0.875rem, 2.5vw, 1.75rem);
+  --jph-radius-sm: 6px;
+  --jph-radius-md: 12px;
+  --jph-radius-lg: 18px;
+  --jph-shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.05);
+  --jph-shadow-sm: 0 4px 14px rgba(28, 25, 23, 0.06);
+  --jph-shadow-md: 0 14px 32px -10px rgba(28, 25, 23, 0.11);
+}
